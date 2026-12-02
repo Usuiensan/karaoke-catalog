@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="64" fill="#7a1f1f"/>
+  <rect x="36" y="36" width="440" height="440" rx="40" fill="none" stroke="#f7f1e3" stroke-width="10"/>
+  <text x="256" y="235" font-size="150" text-anchor="middle" fill="#f7f1e3" font-family="sans-serif" font-weight="bold">目録</text>
+  <text x="256" y="345" font-size="64" text-anchor="middle" fill="#e8c87a" font-family="sans-serif" font-weight="bold">♪ 431348</text>
+  <text x="256" y="425" font-size="40" text-anchor="middle" fill="#f7f1e3" font-family="sans-serif">JOYSOUND・DAM</text>
+</svg>

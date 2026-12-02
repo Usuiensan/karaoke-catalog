@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>カラオケ目録 | JOYSOUND・DAM 予約コード検索</title>
+<meta name="description" content="JOYSOUNDとDAMの予約コードをオフラインで検索できる、紙の目録本の発展形PWA。">
+<meta name="theme-color" content="#7a1f1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --paper:#f7f1e3; --paper2:#fffdf6; --ink:#2b2620; --accent:#7a1f1f;
+  --joy:#b8860b; --dam:#1f4e79; --line:#d8cdb4; --muted:#8a7f68;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--paper); color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;}
+header{background:var(--accent); color:#fdf6e0; padding:10px 14px 12px;
+  position:sticky; top:0; z-index:20; box-shadow:0 2px 6px rgba(0,0,0,.25)}
+header .ttl{font-size:20px; font-weight:700; letter-spacing:.12em}
+header .sub{font-size:11px; opacity:.85; margin-top:2px}
+header .ver{float:right; font-size:10px; opacity:.75; text-align:right}
+main{max-width:860px; margin:0 auto; padding:10px 12px 90px}
+.tabs{display:flex; gap:6px; margin:4px 0 10px}
+.tabs button{flex:1; padding:9px 0; font-size:14px; font-weight:700; border:1px solid var(--line);
+  background:var(--paper2); color:var(--ink); border-radius:4px; cursor:pointer}
+.tabs button.on[data-svc="all"]{background:var(--ink); color:#fff}
+.tabs button.on[data-svc="0"]{background:var(--joy); color:#fff; border-color:var(--joy)}
+.tabs button.on[data-svc="1"]{background:var(--dam); color:#fff; border-color:var(--dam)}
+.searchrow{display:flex; gap:6px}
+#q{flex:1; font-size:17px; padding:11px 12px; border:1.5px solid var(--ink);
+  border-radius:4px; background:var(--paper2); min-width:0}
+#randomBtn{background:var(--accent); color:#fff; border:none; border-radius:4px;
+  font-weight:700; font-size:14px; padding:0 14px; cursor:pointer; white-space:nowrap}
+.sortrow{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap; align-items:center}
+.sortrow .lbl{font-size:12px; color:var(--muted)}
+.sortrow button{padding:6px 10px; font-size:13px; border:1px solid var(--line);
+  background:var(--paper2); border-radius:20px; cursor:pointer}
+.sortrow button.on{background:var(--ink); color:#fff; border-color:var(--ink)}
+#count{font-size:12px; color:var(--muted); margin:2px 0 8px}
+.kana{display:grid; grid-template-columns:repeat(10,1fr); gap:4px; margin:6px 0 12px}
+.kana button{padding:8px 0; font-size:14px; border:1px solid var(--line);
+  background:var(--paper2); border-radius:4px; cursor:pointer}
+.kana button.on{background:var(--accent); color:#fff}
+.kana button:disabled{opacity:.3}
+.row{display:flex; gap:10px; align-items:baseline; padding:10px 8px;
+  border-bottom:1px solid var(--line); background:var(--paper2); cursor:pointer}
+.row:active{background:#f1e8d2}
+.code{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-weight:700; font-size:19px;
+  letter-spacing:.03em; white-space:nowrap}
+.code small{display:block; font-size:9px; font-weight:700; letter-spacing:.08em}
+.svc0{color:var(--joy)} .svc1{color:var(--dam)}
+.meta{min-width:0; flex:1}
+.title{font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.artist{font-size:12.5px; color:#5c5344; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.chips{font-size:10.5px; color:var(--muted); white-space:nowrap}
+#more{width:100%; padding:13px; margin-top:10px; font-size:14px; font-weight:700;
+  background:var(--paper2); border:1px solid var(--line); border-radius:4px; cursor:pointer}
+#loading{position:fixed; inset:0; background:var(--paper); z-index:50;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px}
+#loading .big{font-size:22px; font-weight:700; letter-spacing:.15em; color:var(--accent)}
+#barWrap{width:min(420px,80vw); height:10px; border:1px solid var(--ink); border-radius:5px; overflow:hidden}
+#bar{height:100%; width:0%; background:var(--accent); transition:width .2s}
+#loadMsg{font-size:12px; color:var(--muted)}
+#toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(80px);
+  background:var(--ink); color:#fff; padding:10px 18px; border-radius:24px; font-size:14px;
+  transition:transform .25s; z-index:60; max-width:92vw; text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#drawView{display:none}
+.drawHead{display:flex; align-items:center; gap:8px; margin:6px 0 10px}
+.drawHead .t{font-size:17px; font-weight:700; letter-spacing:.06em}
+.drawHead button{margin-left:auto; background:var(--accent); color:#fff; border:none;
+  padding:9px 14px; border-radius:4px; font-weight:700; cursor:pointer}
+.drawGrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px}
+.card{background:var(--paper2); border:1px solid var(--line); border-radius:6px;
+  padding:10px; cursor:pointer}
+.card .no{font-size:10px; color:var(--muted)}
+.card .cd{font-family:ui-monospace,Menlo,monospace; font-size:21px; font-weight:700; margin:2px 0}
+.card .ti{font-size:12.5px; font-weight:600; line-height:1.35}
+.card .ar{font-size:11px; color:#5c5344}
+#detail{position:fixed; inset:auto 0 0 0; background:var(--paper2); z-index:40;
+  border-top:2px solid var(--accent); padding:16px; transform:translateY(105%);
+  transition:transform .25s; max-height:70vh; overflow:auto}
+#detail.show{transform:translateY(0)}
+#detail .cd{font-family:ui-monospace,Menlo,monospace; font-size:30px; font-weight:700}
+#detail table{border-collapse:collapse; font-size:13.5px; margin-top:8px}
+#detail td{padding:3px 10px 3px 0; vertical-align:top}
+#detail td.k{color:var(--muted); white-space:nowrap}
+#detail .acts{display:flex; gap:8px; margin-top:12px}
+#detail .acts button{flex:1; padding:11px; font-weight:700; border-radius:4px; cursor:pointer}
+#copyBtn{background:var(--accent); color:#fff; border:none}
+#closeBtn{background:var(--paper); border:1px solid var(--line)}
+footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 30px; line-height:1.7}
+</style>
+</head>
+<body>
+<div id="loading">
+  <div class="big">カラオケ目録</div>
+  <div id="barWrap"><div id="bar"></div></div>
+  <div id="loadMsg">目録を読み込んでいます…</div>
+</div>
+
+<header>
+  <div class="ver"><span id="verTxt"></span><br><span id="netTxt"></span></div>
+  <div class="ttl">カラオケ目録</div>
+  <div class="sub">JOYSOUND・DAM 予約コード検索（オフライン対応）</div>
+</header>
+
+<main>
+  <div id="searchView">
+    <div class="tabs" id="svcTabs">
+      <button data-svc="all" class="on">全部</button>
+      <button data-svc="0">JOYSOUND</button>
+      <button data-svc="1">DAM</button>
+    </div>
+    <div class="searchrow">
+      <input id="q" type="search" placeholder="曲名・アーティスト・番号で検索" autocomplete="off">
+      <button id="randomBtn">🎲 ランダム30連</button>
+    </div>
+    <div class="sortrow" id="sortRow">
+      <span class="lbl">並び順</span>
+      <button data-sort="pop" class="on">人気順</button>
+      <button data-sort="code">番号順</button>
+      <button data-sort="artist">アーティスト名順</button>
+      <button data-sort="title">曲名順</button>
+      <button data-sort="new">新着順</button>
+    </div>
+    <div id="count"></div>
+    <div class="kana" id="kanaBox"></div>
+    <div id="list"></div>
+    <button id="more" style="display:none">もっと見る</button>
+  </div>
+
+  <div id="drawView">
+    <div class="drawHead">
+      <span class="t">🎲 ランダム30連</span>
+      <button id="redrawBtn">もう一度引く</button>
+      <button id="backBtn" style="background:var(--ink)">検索に戻る</button>
+    </div>
+    <div class="drawGrid" id="drawGrid"></div>
+  </div>
+
+  <footer>
+    データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
+    収録 JOYSOUND 186,826件 / DAM 123,128件（拡充中）・番号タップでコピー
+  </footer>
+</main>
+
+<div id="detail"></div>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
