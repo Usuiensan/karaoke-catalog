@@ -92,6 +92,18 @@ main{max-width:860px; margin:0 auto; padding:10px 12px 90px}
 .card .cd{font-family:ui-monospace,Menlo,monospace; font-size:21px; font-weight:700; margin:2px 0}
 .card .ti{font-size:12.5px; font-weight:600; line-height:1.35}
 .card .ar{font-size:11px; color:#5c5344}
+.first{font-size:12px; color:#7a5b12; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tieup{font-size:11.5px; color:var(--dam); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+#filterRow button.on, #decadeRow button.on{background:var(--accent); color:#fff; border-color:var(--accent)}
+#tieupBar{background:#efe3c2; border:1px solid var(--line); border-radius:4px;
+  padding:8px 10px; font-size:13px; margin:6px 0}
+#tieupBar button{float:right; background:var(--ink); color:#fff; border:none;
+  border-radius:4px; padding:4px 10px; cursor:pointer}
+.work-row{display:flex; gap:10px; align-items:baseline; padding:11px 8px;
+  border-bottom:1px solid var(--line); background:var(--paper2); cursor:pointer; font-size:14.5px}
+.work-row .wcount{margin-left:auto; font-size:11.5px; color:var(--muted); white-space:nowrap}
+#worksBtn{background:var(--dam); color:#fff; border:none; border-radius:4px;
+  font-weight:700; font-size:14px; padding:0 12px; cursor:pointer; white-space:nowrap}
 .cat-head{font-weight:700; font-size:13px; letter-spacing:.2em; color:#fdf6e0;
   background:var(--accent); padding:5px 10px; margin-top:2px}
 #scrim{position:fixed; inset:0; background:rgba(30,20,10,.35); z-index:39; display:none}
@@ -134,6 +146,7 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
     <div class="searchwrap">
       <div class="searchrow">
         <input id="q" type="search" placeholder="曲名・アーティスト・番号で検索" autocomplete="off">
+        <button id="worksBtn">📺 作品</button>
         <button id="randomBtn">🎲 ランダム30連</button>
       </div>
       <div id="suggest"></div>
@@ -146,10 +159,47 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
       <button data-sort="title">曲名順</button>
       <button data-sort="new">新着順</button>
     </div>
+    <div class="sortrow" id="filterRow">
+      <span class="lbl">絞り込み</span>
+      <button data-f="honnin">本人映像</button>
+      <button data-f="anime">アニメ映像</button>
+      <button data-f="live">ライブ映像</button>
+      <button data-f="namaoto">生音</button>
+      <button data-f="duet">デュエット</button>
+      <button data-f="guide">ガイドボーカル</button>
+      <button data-f="kids">キッズ</button>
+      <button data-f="new">新曲</button>
+      <button data-f="medley">メドレー</button>
+      <button data-f="vocaloid">ボーカロイド</button>
+      <button data-f="western">洋楽</button>
+    </div>
+    <div class="sortrow" id="decadeRow">
+      <span class="lbl">年代（配信年）</span>
+      <button data-d="2020">2020年代</button>
+      <button data-d="2010">2010年代</button>
+      <button data-d="2000">2000年代</button>
+      <button data-d="1990">1990年代</button>
+      <button data-d="old">1980年代以前</button>
+    </div>
+    <div id="tieupBar" style="display:none">
+      作品で絞り込み中: <b id="tieupName"></b>
+      <button id="tieupClear">解除</button>
+    </div>
     <div id="count"></div>
     <div class="kana" id="kanaBox"></div>
     <div id="list"></div>
     <button id="more" style="display:none">もっと見る</button>
+  </div>
+
+  <div id="worksView" style="display:none">
+    <div class="drawHead">
+      <span class="t">📺 作品から探す</span>
+      <span id="worksCount" style="font-size:12px;color:var(--muted)"></span>
+      <button id="worksBack" style="background:var(--ink)">検索に戻る</button>
+    </div>
+    <input id="worksQ" type="search" placeholder="作品名で絞り込み（ドラマ・映画・アニメ・CM）" autocomplete="off"
+      style="width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper2);margin-bottom:10px">
+    <div id="worksList"></div>
   </div>
 
   <div id="drawView">
@@ -163,14 +213,14 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
 
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
-    収録 JOYSOUND 186,826件 / DAM 123,128件（拡充中）・番号タップでコピー<br>
-    アプリ版 v4
+    収録 JOYSOUND 187,626件 / DAM 123,128件（拡充中）・番号タップでコピー<br>
+    アプリ版 v6
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v4.js"></script>
+<script src="app-v6.js"></script>
 </body>
 </html>
