@@ -78,6 +78,10 @@ finishLoad(idx);
 }
 function finishLoad(idx) {
 $('#verTxt').textContent = 'データ ' + (idx.version || '');
+// 検索高速化: 正規化済み文字列を r[9..12] に事前計算（title, title_kana, artist, artist_kana）
+for (const r of SONGS) {
+r[9] = norm(r[2]); r[10] = norm(kanaOf(r)); r[11] = norm(r[4]); r[12] = norm(artistKanaOf(r));
+}
 $('#loading').style.display = 'none';
 buildKana();
 apply();
@@ -107,9 +111,9 @@ const s = state.sort;
 const by = {
 pop: (a, b) => (a[8]?? 1e9) - (b[8]?? 1e9) || a[1].localeCompare(b[1]),
 code: (a, b) => a[0] - b[0] || a[1].localeCompare(b[1], 'ja', { numeric: true}),
-artist: (a, b) => norm(artistKanaOf(a)).localeCompare(norm(artistKanaOf(b)), 'ja') ||
-norm(kanaOf(a)).localeCompare(norm(kanaOf(b)), 'ja'),
-title: (a, b) => norm(kanaOf(a)).localeCompare(norm(kanaOf(b)), 'ja'),
+artist: (a, b) => (a[12] || '').localeCompare(b[12] || '', 'ja') ||
+(a[10] || '').localeCompare(b[10] || '', 'ja'),
+title: (a, b) => (a[10] || '').localeCompare(b[10] || '', 'ja'),
 new: (a, b) => (b[7] || '').localeCompare(a[7] || '') || (a[8]?? 1e9) - (b[8]?? 1e9),
 }[s];
 return list.slice().sort(by);
@@ -221,7 +225,7 @@ if (state.svc!== 'all') list = list.filter(r => r[0] === +state.svc);
 if (state.kana) {
 const chars = KANA_MAP[state.kana] || state.kana;
 list = list.filter(r => {
-const a = norm(artistKanaOf(r)).charAt(0), t = norm(kanaOf(r)).charAt(0);
+const a = (r[12] || '').charAt(0), t = (r[10] || '').charAt(0);
 return chars.includes(a) || chars.includes(t);
 });
 }
@@ -230,12 +234,55 @@ if (q) {
 const isCode = /^[0-9-]+$/.test(state.q.trim());
 list = list.filter(r => {
 if (isCode) return r[1].replace('-', '').startsWith(q);
-return norm(r[2]).includes(q) || norm(kanaOf(r)).includes(q) ||
-norm(r[4]).includes(q) || norm(artistKanaOf(r)).includes(q);
+return r[9].includes(q) || r[10].includes(q) || r[11].includes(q) || r[12].includes(q);
 });
 }
 return list;
 };
+
+/* ---------- 入力候補（サジェスト） ---------- */
+function hideSuggest() { $('#suggest').style.display = 'none'; }
+function showSuggest() {
+const raw = $('#q').value;
+const q = norm(raw);
+const box = $('#suggest');
+if (!q || /^[0-9-]+$/.test(raw.trim())) { hideSuggest(); return; }
+const artists = new Map(), titles = [];
+for (const r of SONGS) {
+if (state.svc!== 'all' && r[0] !== +state.svc) continue;
+if ((r[11].startsWith(q) || r[12].startsWith(q)) && !artists.has(r[11])) {
+artists.set(r[11], r);
+}
+if ((r[9].startsWith(q) || r[10].startsWith(q)) && titles.length < 30) {
+titles.push(r);
+}
+if (artists.size >= 4 && titles.length >= 6) break;
+}
+const items = [];
+for (const r of [...artists.values()].slice(0, 4)) items.push({ kind: 'a', label: r[4], sub: 'アーティスト', q: r[4] });
+for (const r of titles.slice(0, 6)) {
+if (items.length >= 9) break;
+items.push({ kind: 't', label: r[2], sub: r[4] + ' ・ ' + SVC_NAME[r[0]] + ' ' + r[1], q: r[2] });
+}
+if (!items.length) { hideSuggest(); return; }
+box.innerHTML = '';
+for (const it of items) {
+const d = document.createElement('div');
+d.className = 'sg';
+d.innerHTML = `<span class="tag ${it.kind === 'a' ? 'a' : ''}">${it.kind === 'a' ? '歌手' : '曲'}</span><span class="lb"></span><span class="sub"></span>`;
+d.querySelector('.lb').textContent = it.label;
+d.querySelector('.sub').textContent = it.sub;
+d.onmousedown = e => {
+e.preventDefault();
+$('#q').value = it.q;
+state.q = it.q;
+hideSuggest();
+apply();
+};
+box.appendChild(d);
+}
+box.style.display = 'block';
+}
 
 /* ---------- ランダム30連 ---------- */
 function draw() {
@@ -281,8 +328,12 @@ apply();
 let qTimer = null;
 $('#q').addEventListener('input', e => {
 clearTimeout(qTimer);
+showSuggest();
 qTimer = setTimeout(() => { state.q = e.target.value; apply();}, 160);
 });
+$('#q').addEventListener('focus', showSuggest);
+$('#q').addEventListener('blur', () => setTimeout(hideSuggest, 120));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideSuggest(); });
 $('#more').onclick = () => { state.shown += 400; render();};
 $('#randomBtn').onclick = draw;
 $('#redrawBtn').onclick = draw;

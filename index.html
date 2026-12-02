@@ -49,8 +49,19 @@ main{max-width:860px; margin:0 auto; padding:10px 12px 90px}
 .row{display:flex; gap:10px; align-items:baseline; padding:10px 8px;
   border-bottom:1px solid var(--line); background:var(--paper2); cursor:pointer}
 .row:active{background:#f1e8d2}
-.code{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-weight:700; font-size:19px;
-  letter-spacing:.03em; white-space:nowrap}
+.code{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-weight:700; font-size:18px;
+  letter-spacing:.02em; white-space:nowrap; flex:0 0 104px; font-variant-numeric:tabular-nums}
+.searchwrap{position:relative}
+#suggest{position:absolute; left:0; right:0; top:100%; z-index:30; background:var(--paper2);
+  border:1.5px solid var(--ink); border-top:none; border-radius:0 0 6px 6px;
+  box-shadow:0 8px 18px rgba(0,0,0,.18); display:none; max-height:46vh; overflow:auto}
+#suggest .sg{display:flex; gap:8px; align-items:baseline; padding:10px 12px;
+  border-bottom:1px solid var(--line); cursor:pointer; font-size:14.5px}
+#suggest .sg:active{background:#f1e8d2}
+#suggest .tag{flex:0 0 34px; font-size:10.5px; font-weight:700; color:#fff;
+  background:var(--muted); border-radius:3px; text-align:center; padding:2px 0}
+#suggest .tag.a{background:var(--accent)}
+#suggest .sg .sub{font-size:11.5px; color:var(--muted); margin-left:auto; white-space:nowrap}
 .code small{display:block; font-size:9px; font-weight:700; letter-spacing:.08em}
 .svc0{color:var(--joy)} .svc1{color:var(--dam)}
 .meta{min-width:0; flex:1}
@@ -116,9 +127,12 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
       <button data-svc="0">JOYSOUND</button>
       <button data-svc="1">DAM</button>
     </div>
-    <div class="searchrow">
-      <input id="q" type="search" placeholder="曲名・アーティスト・番号で検索" autocomplete="off">
-      <button id="randomBtn">🎲 ランダム30連</button>
+    <div class="searchwrap">
+      <div class="searchrow">
+        <input id="q" type="search" placeholder="曲名・アーティスト・番号で検索" autocomplete="off">
+        <button id="randomBtn">🎲 ランダム30連</button>
+      </div>
+      <div id="suggest"></div>
     </div>
     <div class="sortrow" id="sortRow">
       <span class="lbl">並び順</span>
