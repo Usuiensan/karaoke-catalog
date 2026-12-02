@@ -95,6 +95,8 @@ main{max-width:860px; margin:0 auto; padding:10px 12px 90px}
 .vers{font-size:11px; color:#5c5344; line-height:1.5}
 .addbtn{flex:0 0 40px; height:40px; align-self:center; font-size:19px; font-weight:700;
   background:var(--accent); color:#fff; border:none; border-radius:50%; cursor:pointer}
+#funcBtn{background:#5c5344; color:#fff; border:none; border-radius:4px;
+  font-weight:700; font-size:14px; padding:0 12px; cursor:pointer; white-space:nowrap}
 #listBtn{background:#3d6b35; color:#fff; border:none; border-radius:4px;
   font-weight:700; font-size:14px; padding:0 12px; cursor:pointer; white-space:nowrap}
 #detail .dtitle{font-size:19px; font-weight:700}
@@ -170,6 +172,7 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
         <button id="worksBtn">📺 作品</button>
         <button id="randomBtn">🎲 30連</button>
         <button id="listBtn">🧾 リスト (0)</button>
+        <button id="funcBtn">⚙ 機能</button>
       </div>
       <div id="suggest"></div>
     </div>
@@ -225,6 +228,17 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
     <div id="savedList"></div>
   </div>
 
+  <div id="funcView" style="display:none">
+    <div class="drawHead">
+      <span class="t">⚙ 機能番号・テスト</span>
+      <button id="funcBack" style="background:var(--ink)">検索に戻る</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin:4px 0 10px">
+      楽曲データベースには収録されない、装置の機能呼び出し・テスト用の番号です（機種・世代により使えない場合があります）。
+    </p>
+    <div id="funcList"></div>
+  </div>
+
   <div id="worksView" style="display:none">
     <div class="drawHead">
       <span class="t">📺 作品から探す</span>
@@ -248,13 +262,13 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 187,838件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v7
+    アプリ版 v8
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v7.js"></script>
+<script src="app-v8.js"></script>
 </body>
 </html>
