@@ -261,7 +261,7 @@ d.onclick = () => copyCode(r);
 g.appendChild(d);
 });
 $('#searchView').style.display = 'none';
-$('#drawView').style.display = '';
+$('#drawView').style.display = 'block';
 window.scrollTo(0, 0);
 }
 
@@ -288,7 +288,7 @@ $('#randomBtn').onclick = draw;
 $('#redrawBtn').onclick = draw;
 $('#backBtn').onclick = () => {
 $('#drawView').style.display = 'none';
-$('#searchView').style.display = '';
+$('#searchView').style.display = 'block';
 };
 function netStatus() {
 $('#netTxt').textContent = navigator.onLine? '': 'オフライン';

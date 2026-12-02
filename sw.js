@@ -2,7 +2,7 @@
 /* カラオケ目録 Service Worker
    シェル: キャッシュ優先 / data/index.json: ネットワーク優先 /
    data-*.json: キャッシュ優先（URLに ?v=版 が付くので版ごとに保持） */
-const SHELL = 'karaoke-shell-v1';
+const SHELL = 'karaoke-shell-v2';
 const DATA = 'karaoke-data-v1';
 const SHELL_FILES = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
@@ -31,5 +31,12 @@ self.addEventListener('fetch', e => {
     }));
     return;
   }
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request)));
+  // シェルはネットワーク優先（更新を即反映）、失敗時キャッシュ
+  e.respondWith(fetch(e.request).then(resp => {
+    if (resp.ok) {
+      const copy = resp.clone();
+      caches.open(SHELL).then(c => c.put(e.request, copy));
+    }
+    return resp;
+  }).catch(() => caches.match(e.request, { ignoreSearch: true })));
 });
