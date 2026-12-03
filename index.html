@@ -232,11 +232,13 @@ body.bookmode #bookTabsWrap{display:block}
 .b-first{font-size:10.5px; line-height:22px;
   white-space:normal; overflow-wrap:anywhere}
 
-#bookTabs{display:flex; flex-direction:row; gap:4px; overflow-x:auto; padding:5px 6px 1px}
+#bookTabs{display:flex; flex:1 1 auto; min-width:48px; flex-direction:row; gap:4px;
+  overflow-x:auto; align-items:center; scrollbar-width:none}
+#bookTabs::-webkit-scrollbar{display:none}
 #bookTabs button{background:#fff; color:#000; flex:none;
   border:1.5px solid #000; border-radius:4px;
-  font-size:12.5px; font-weight:700; padding:5px 10px; cursor:pointer}
-#bookTabs button.on{background:#000; color:#fff}
+  font-size:12px; font-weight:700; padding:5px 8px; cursor:pointer; white-space:nowrap}
+#bookTabs button.on{background:#000; color:#fff; outline:2px solid #fff; outline-offset:-2px}
 </style>
 </head>
 <body>
@@ -377,9 +379,10 @@ body.bookmode #bookTabsWrap{display:block}
       <button id="bookFlipBtn">🎲</button>
       <span id="bookPageNum"></span>
       <select id="bookMachineSel" title="機種で絞り込み"></select>
+      <div id="bookTabs"></div>
       <button id="bookListBtn">🧾 リスト (0)</button>
     </div>
-    <div id="bookTabsWrap"><div id="bookTabs"></div><div id="bookSubTabs"></div></div>
+    <div id="bookTabsWrap"><div id="bookSubTabs"></div></div>
     <div id="bookSearchBar"><button id="bookPrevBtn">◀</button><input id="bookQ" type="search" placeholder="曲名・アーティスト・番号で検索" autocomplete="off"><button id="bookNextBtn">▶</button></div>
     <div id="bookMain">
       <div id="bookSpread"></div>
@@ -412,13 +415,13 @@ body.bookmode #bookTabsWrap{display:block}
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v57
+    アプリ版 v58
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v57.js"></script>
+<script src="app-v58.js"></script>
 </body>
 </html>
