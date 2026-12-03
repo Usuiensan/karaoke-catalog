@@ -108,6 +108,7 @@ main{max-width:860px; margin:0 auto; padding:10px 12px 90px}
 .vrow .vadd, .card .vadd{background:var(--accent); color:#fff; border:none; border-radius:4px;
   padding:8px 10px; font-weight:700; font-size:12.5px; cursor:pointer; white-space:nowrap}
 .card .vers{margin:4px 0 8px}
+.func-sec{font-weight:700; font-size:15px; margin:16px 0 2px; padding:0 8px}
 .saved-row{display:flex; gap:10px; align-items:center; padding:12px 8px;
   border-bottom:1px solid var(--line); background:var(--paper2)}
 .saved-row .code{font-size:23px}
@@ -256,6 +257,7 @@ body.bookmode #bookSubTabs.has{display:flex}
         <button id="randomBtn">🎲 30連</button>
         <button id="listBtn">🧾 リスト (0)</button>
         <button id="bookBtn">📖 目録本</button>
+        <button id="funcsBtn">特殊番号</button>
       </div>
       <div id="suggest"></div>
     </div>
@@ -346,6 +348,14 @@ body.bookmode #bookSubTabs.has{display:flex}
     <div id="savedList"></div>
   </div>
 
+  <div id="funcView" style="display:none">
+    <div class="drawHead">
+      <span class="t">特殊な選曲番号</span>
+      <button id="funcBack" style="background:var(--ink)">検索に戻る</button>
+    </div>
+    <div id="funcList"></div>
+  </div>
+
   <div id="bookView">
     <div class="bookHead">
       <button id="bookBack">✕</button>
@@ -392,13 +402,13 @@ body.bookmode #bookSubTabs.has{display:flex}
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v53
+    アプリ版 v54
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v53.js"></script>
+<script src="app-v54.js"></script>
 </body>
 </html>
