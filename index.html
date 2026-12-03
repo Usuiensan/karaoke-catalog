@@ -143,57 +143,51 @@ main{max-width:860px; margin:0 auto; padding:10px 12px 90px}
 #closeBtn{background:var(--paper); border:1px solid var(--line)}
 footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 30px; line-height:1.7}
 
-/* ---------- 目録本モード（白黒・見開き2ページ・紙の目録の再現） ---------- */
+/* ---------- 目録本モード（紙の本そのもの：全画面・見開き・スクロールなし） ---------- */
 #bookBtn{background:#000; color:#fff; border:none; border-radius:4px;
   padding:10px 12px; font-size:14px; cursor:pointer}
-body.bookmode header, body.bookmode footer{filter:grayscale(1)}
-#bookView{background:#fff; color:#000}
+#bookView{position:fixed; inset:0; z-index:200; background:#fff; color:#000;
+  display:none; flex-direction:column; overflow:hidden}
+#bookView.open{display:flex}
 .bookHead{display:flex; align-items:center; gap:10px; background:#000; color:#fff;
-  padding:8px 12px; margin:0 -12px 8px}
-.bookHead .t{font-weight:700; letter-spacing:.12em; font-size:16px; flex:1}
+  padding:6px 12px; flex:none}
+.bookHead .t{font-weight:700; letter-spacing:.12em; font-size:15px}
 .bookHead button{background:#fff; color:#000; border:none; border-radius:3px;
-  padding:6px 12px; font-weight:700; cursor:pointer}
-#bookSortBtns{display:flex; gap:6px}
+  padding:5px 11px; font-weight:700; cursor:pointer; font-size:13px}
+#bookSortBtns{display:flex; gap:6px; margin-left:8px}
 #bookSortBtns button{background:transparent; color:#fff; border:1.5px solid #fff}
 #bookSortBtns button.on{background:#fff; color:#000}
-#bookCount{font-size:12px; margin-bottom:6px}
-#bookNav{display:flex; align-items:center; gap:12px; margin:6px 0 10px}
+#bookNav{display:flex; align-items:center; gap:12px; padding:5px 12px; flex:none;
+  border-bottom:2px solid #000}
 #bookNav button{background:#000; color:#fff; border:none; border-radius:3px;
-  padding:8px 16px; font-size:14px; font-weight:700; cursor:pointer}
-#bookNav button:disabled{background:#fff; color:#000; border:1.5px solid #000; opacity:.35}
-#bookPageInfo{font-weight:700; letter-spacing:.08em}
-#bookSpread{display:grid; grid-template-columns:1fr 1fr; border:2.5px solid #000;
-  background:#fff}
-.b-page{padding:10px 12px 14px; min-height:60vh}
-.b-page.left{border-right:2.5px solid #000}
-.b-page-cols{display:grid; grid-template-columns:1fr 1fr; gap:0 22px}
-.b-col{min-width:0}
-.b-col.left{border-right:1px solid #000; padding-right:11px}
-.b-col.right{padding-left:11px}
-@media (max-width:760px){
-  #bookSpread{grid-template-columns:1fr}
-  .b-page.left{border-right:none; border-bottom:2.5px solid #000}
-  .b-page-cols{grid-template-columns:1fr}
-  .b-col.left{border-right:none; padding-right:0}
-  .b-col.right{padding-left:0}
-}
-.b-artist{background:#000; color:#fff; font-weight:700; font-size:14.5px;
-  letter-spacing:.06em; padding:2px 7px; margin:11px 0 3px}
-.b-artist:first-child{margin-top:0}
-.b-song{border-bottom:1px dotted #000; padding:2px 0 3px; cursor:pointer}
-.b-line1{display:flex; align-items:baseline; gap:5px}
-.b-svc{flex:none; border:1.5px solid #000; font-size:9px; font-weight:700;
-  padding:0 3px; line-height:1.5}
-.b-rank{flex:none; font-weight:700; font-size:11px; border:1.5px solid #000; padding:0 3px; line-height:1.5}
-.b-title{flex:1.15; font-weight:600; font-size:12.5px; line-height:1.4;
+  padding:6px 16px; font-size:14px; font-weight:700; cursor:pointer}
+#bookNav button:disabled{opacity:.3}
+#bookPageInfo{font-weight:700; letter-spacing:.08em; font-size:13px}
+#bookCount{font-size:12px}
+#bookSpread{flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr;
+  position:relative; background:#fff}
+#bookSpread::after{content:''; position:absolute; left:50%; top:0; bottom:0; width:22px;
+  transform:translateX(-50%);
+  background:linear-gradient(to right, rgba(0,0,0,0), rgba(0,0,0,.28), rgba(0,0,0,0));
+  pointer-events:none}
+.b-page{padding:12px 18px 10px 22px; overflow:hidden; min-height:0}
+.b-page.right{padding:12px 22px 10px 18px}
+.b-page-cols{display:grid; gap:0 20px; height:100%}
+.b-col{min-width:0; overflow:hidden}
+.b-artist{background:#000; color:#fff; font-weight:700; font-size:13.5px;
+  letter-spacing:.05em; padding:0 7px; height:22px; line-height:22px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-sizing:border-box}
+.b-song{display:flex; align-items:baseline; gap:5px; height:22px; line-height:22px;
+  border-bottom:1px dotted #000; box-sizing:border-box; cursor:pointer; overflow:hidden}
+.b-title{flex:1.15; font-weight:600; font-size:12.5px;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .b-code{flex:none; font-family:ui-monospace,Menlo,Consolas,monospace;
   font-weight:700; font-size:12.5px}
-.b-first{flex:1; font-size:10.5px; line-height:1.4;
+.b-first{flex:1; font-size:10.5px;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.b-vers{font-size:10px; line-height:1.35}
 #bookTabs{position:fixed; right:0; top:50%; transform:translateY(-50%);
-  display:flex; flex-direction:column; z-index:40}
+  display:none; flex-direction:column; z-index:210}
+#bookView.open ~ #bookTabs, body.bookmode #bookTabs{display:flex}
 #bookTabs button{writing-mode:vertical-rl; background:#fff; color:#000;
   border:1.5px solid #000; border-right:none; border-radius:4px 0 0 4px;
   font-size:12px; font-weight:700; padding:7px 3px; margin:1px 0; cursor:pointer}
@@ -290,7 +284,7 @@ body.bookmode header, body.bookmode footer{filter:grayscale(1)}
     <div id="savedList"></div>
   </div>
 
-  <div id="bookView" style="display:none">
+  <div id="bookView">
     <div class="bookHead">
       <span class="t">カラオケ目録</span>
       <span id="bookSortBtns">
@@ -332,13 +326,13 @@ body.bookmode header, body.bookmode footer{filter:grayscale(1)}
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v19
+    アプリ版 v20
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v19.js"></script>
+<script src="app-v20.js"></script>
 </body>
 </html>
