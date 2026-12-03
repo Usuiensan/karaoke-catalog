@@ -156,9 +156,8 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
 #bookSortBtns{display:flex; gap:6px; margin-left:8px}
 #bookSortBtns button{background:transparent; color:#fff; border:1.5px solid #fff}
 #bookSortBtns button.on{background:#fff; color:#000}
-#bookPageNum{position:absolute; bottom:8px; left:50%; transform:translateX(-50%);
-  font-size:14px; font-weight:700; letter-spacing:.14em; z-index:5;
-  background:#fff; padding:0 8px}
+#bookPageNum{color:#fff; font-size:13px; font-weight:700; letter-spacing:.12em;
+  margin-left:10px}
 #bookSearchBar{flex:none; background:#000; padding:0 10px 8px;
   display:flex; gap:8px; align-items:center}
 #bookSearchBar input{flex:1; min-width:0; font-size:15px; padding:7px 10px; border:none;
@@ -320,13 +319,13 @@ body.bookmode #bookSubTabs.has{display:flex}
         <button id="bookSortPop">ランキング順</button>
         <button id="bookSortCode">番号順</button>
       </span>
+      <span id="bookPageNum"></span>
       <button id="bookFlipBtn">🎲</button>
       <button id="bookListBtn">🧾 リスト (0)</button>
     </div>
     <div id="bookSearchBar"><button id="bookPrevBtn">◀</button><input id="bookQ" type="search" placeholder="曲名・アーティスト・番号で検索" autocomplete="off"><button id="bookNextBtn">▶</button></div>
     <div id="bookMain">
       <div id="bookSpread"></div>
-      <div id="bookPageNum"></div>
       <div id="bookPrevZone">‹</div>
       <div id="bookNextZone">›</div>
     </div>
@@ -357,13 +356,13 @@ body.bookmode #bookSubTabs.has{display:flex}
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v39
+    アプリ版 v40
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v39.js"></script>
+<script src="app-v40.js"></script>
 </body>
 </html>
