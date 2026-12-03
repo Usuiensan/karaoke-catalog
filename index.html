@@ -109,6 +109,16 @@ main{max-width:860px; margin:0 auto; padding:10px 12px 90px}
   padding:8px 10px; font-weight:700; font-size:12.5px; cursor:pointer; white-space:nowrap}
 .card .vers{margin:4px 0 8px}
 .func-sec{font-weight:700; font-size:15px; margin:16px 0 2px; padding:0 8px}
+#listView{background:#fff; color:#000; min-height:100vh; padding:0 6px 30px}
+#listView .saved-row{background:#fff; border-bottom:1px dotted #000}
+#listView .saved-row .code{color:#000}
+#listView .saved-row .title{color:#000}
+#listView .saved-row .artist{color:#333}
+#listView button{background:#fff !important; color:#000 !important;
+  border:1.5px solid #000 !important; border-radius:4px; font-weight:700; cursor:pointer}
+#listView .drawHead .t{color:#000}
+.trash-sec{font-weight:700; font-size:15px; margin:22px 0 2px; padding:0 8px;
+  border-top:2px solid #000; padding-top:12px}
 .saved-row{display:flex; gap:10px; align-items:center; padding:12px 8px;
   border-bottom:1px solid var(--line); background:var(--paper2)}
 .saved-row .code{font-size:23px}
@@ -167,12 +177,13 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
 #bookPrevBtn, #bookNextBtn{flex:none; background:#fff; color:#000; border:none;
   border-radius:3px; font-size:15px; padding:7px 16px; cursor:pointer}
 #bookPrevBtn.off, #bookNextBtn.off{opacity:.3; pointer-events:none}
-#bookSubTabs{position:fixed; right:34px; top:50%; transform:translateY(-50%);
-  display:none; flex-direction:column; z-index:209}
-body.bookmode #bookSubTabs.has{display:flex}
-#bookSubTabs button{writing-mode:vertical-rl; background:#fff; color:#000;
+#bookTabsWrap{background:#fff; border-bottom:2px solid #000; display:none}
+body.bookmode #bookTabsWrap{display:block}
+#bookSubTabs{display:flex; flex-direction:row; gap:4px; overflow-x:auto;
+  padding:3px 6px; min-height:29px; box-sizing:border-box}
+#bookSubTabs button{background:#fff; color:#000; flex:none;
   border:1.5px solid #000; border-radius:4px;
-  font-size:11px; font-weight:700; padding:5px 2px; margin:1px 0; cursor:pointer}
+  font-size:11px; font-weight:700; padding:4px 8px; cursor:pointer}
 #bookSubTabs button.on{background:#000; color:#fff}
 #bookPrevZone, #bookNextZone{position:absolute; top:0; bottom:0; width:64px;
   display:flex; align-items:center; justify-content:center;
@@ -221,12 +232,10 @@ body.bookmode #bookSubTabs.has{display:flex}
 .b-first{font-size:10.5px; line-height:22px;
   white-space:normal; overflow-wrap:anywhere}
 
-#bookTabs{position:fixed; right:0; top:50%; transform:translateY(-50%);
-  display:none; flex-direction:column; z-index:210}
-#bookView.open ~ #bookTabs, body.bookmode #bookTabs{display:flex}
-#bookTabs button{writing-mode:vertical-rl; background:#fff; color:#000;
-  border:1.5px solid #000; border-right:none; border-radius:4px 0 0 4px;
-  font-size:12px; font-weight:700; padding:7px 3px; margin:1px 0; cursor:pointer}
+#bookTabs{display:flex; flex-direction:row; gap:4px; overflow-x:auto; padding:5px 6px 1px}
+#bookTabs button{background:#fff; color:#000; flex:none;
+  border:1.5px solid #000; border-radius:4px;
+  font-size:12.5px; font-weight:700; padding:5px 10px; cursor:pointer}
 #bookTabs button.on{background:#000; color:#fff}
 </style>
 </head>
@@ -364,19 +373,20 @@ body.bookmode #bookSubTabs.has{display:flex}
         <button id="bookSortPop">ランキング順</button>
         <button id="bookSortCode">番号順</button>
       </span>
+      
+      <button id="bookFlipBtn">🎲</button>
       <span id="bookPageNum"></span>
       <select id="bookMachineSel" title="機種で絞り込み"></select>
-      <button id="bookFlipBtn">🎲</button>
       <button id="bookListBtn">🧾 リスト (0)</button>
     </div>
+    <div id="bookTabsWrap"><div id="bookTabs"></div><div id="bookSubTabs"></div></div>
     <div id="bookSearchBar"><button id="bookPrevBtn">◀</button><input id="bookQ" type="search" placeholder="曲名・アーティスト・番号で検索" autocomplete="off"><button id="bookNextBtn">▶</button></div>
     <div id="bookMain">
       <div id="bookSpread"></div>
       <div id="bookPrevZone">‹</div>
       <div id="bookNextZone">›</div>
     </div>
-    <div id="bookTabs"></div>
-    <div id="bookSubTabs"></div>
+
   </div>
 
   <div id="worksView" style="display:none">
@@ -402,13 +412,13 @@ body.bookmode #bookSubTabs.has{display:flex}
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v56
+    アプリ版 v57
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v56.js"></script>
+<script src="app-v57.js"></script>
 </body>
 </html>
