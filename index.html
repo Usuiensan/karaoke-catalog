@@ -36,6 +36,7 @@ main{max-width:860px; margin:0 auto; padding:10px 12px 90px}
 #randomBtn{background:var(--accent); color:#fff; border:none; border-radius:4px;
   font-weight:700; font-size:14px; padding:0 14px; cursor:pointer; white-space:nowrap}
 .sortrow{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap; align-items:center}
+#machineSel{font-size:14px; padding:6px 8px; border:1.5px solid var(--ink); border-radius:4px; background:var(--paper2); color:var(--ink)}
 .sortrow .lbl{font-size:12px; color:var(--muted)}
 .sortrow button{padding:6px 10px; font-size:13px; border:1px solid var(--line);
   background:var(--paper2); border-radius:20px; cursor:pointer}
@@ -292,6 +293,32 @@ body.bookmode #bookSubTabs.has{display:flex}
       <button data-d="1990">1990年代</button>
       <button data-d="old">それ以前</button>
     </div>
+    <div class="sortrow" id="machineRow">
+      <span class="lbl">機種</span>
+      <select id="machineSel">
+        <option value="">指定なし</option>
+        <optgroup label="JOYSOUND">
+          <option>WAGON2</option>
+          <option>WAGON</option>
+          <option>FESTA2</option>
+          <option>FESTA</option>
+          <option>健康王国DX</option>
+          <option>X1 GOLD</option>
+          <option>X1</option>
+          <option>X1 RED</option>
+          <option>MAX GO</option>
+          <option>MAX2</option>
+          <option>MAX</option>
+          <option>f1</option>
+          <option>響Ⅱ</option>
+          <option>響</option>
+          <option>fR</option>
+        </optgroup>
+        <optgroup label="DAM">
+          <option>LIVE DAM WAO!</option>
+        </optgroup>
+      </select>
+    </div>
     <div id="tieupBar" style="display:none">
       作品で絞り込み中: <b id="tieupName"></b>
       <button id="tieupClear">解除</button>
@@ -360,13 +387,13 @@ body.bookmode #bookSubTabs.has{display:flex}
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v42
+    アプリ版 v43
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v42.js"></script>
+<script src="app-v43.js"></script>
 </body>
 </html>
