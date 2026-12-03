@@ -142,6 +142,39 @@ main{max-width:860px; margin:0 auto; padding:10px 12px 90px}
 #copyBtn{background:var(--accent); color:#fff; border:none}
 #closeBtn{background:var(--paper); border:1px solid var(--line)}
 footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 30px; line-height:1.7}
+
+/* ---------- 目録本モード（白黒・多段組・紙の目録の再現） ---------- */
+#bookBtn{background:#000; color:#fff; border:none; border-radius:4px;
+  padding:10px 12px; font-size:14px; cursor:pointer}
+body.bookmode header, body.bookmode footer{filter:grayscale(1)}
+#bookView{background:#fff; color:#000}
+.bookHead{display:flex; align-items:center; gap:10px; background:#000; color:#fff;
+  padding:8px 12px; margin:0 -12px 8px}
+.bookHead .t{font-weight:700; letter-spacing:.12em; font-size:16px; flex:1}
+.bookHead button{background:#fff; color:#000; border:none; border-radius:3px;
+  padding:6px 12px; font-weight:700; cursor:pointer}
+#bookCount{font-size:12px; margin-bottom:6px}
+#bookCols{column-count:2; column-gap:30px; column-rule:1px solid #000}
+@media (min-width:900px){ #bookCols{column-count:3} }
+@media (min-width:1350px){ #bookCols{column-count:4} }
+.b-artist{background:#000; color:#fff; font-weight:700; font-size:15px;
+  letter-spacing:.06em; padding:2px 7px; margin:12px 0 3px; break-inside:avoid}
+.b-artist:first-child{margin-top:0}
+.b-song{break-inside:avoid; border-bottom:1px dotted #000; padding:2px 0 3px}
+.b-line1{display:flex; align-items:baseline; gap:6px}
+.b-svc{flex:none; border:1.5px solid #000; font-size:9px; font-weight:700;
+  padding:0 3px; line-height:1.5}
+.b-title{flex:1; font-weight:600; font-size:13px; line-height:1.4}
+.b-code{flex:none; font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-weight:700; font-size:13px}
+.b-first{font-size:10.5px; line-height:1.35; margin-top:1px}
+.b-vers{font-size:10px; line-height:1.35}
+#bookTabs{position:fixed; right:0; top:50%; transform:translateY(-50%);
+  display:flex; flex-direction:column; z-index:40}
+#bookTabs button{writing-mode:vertical-rl; background:#fff; color:#000;
+  border:1.5px solid #000; border-right:none; border-radius:4px 0 0 4px;
+  font-size:12px; font-weight:700; padding:7px 3px; margin:1px 0; cursor:pointer}
+#bookTabs button.on{background:#000; color:#fff}
 </style>
 </head>
 <body>
@@ -170,6 +203,7 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
         <button id="worksBtn">📺 作品</button>
         <button id="randomBtn">🎲 30連</button>
         <button id="listBtn">🧾 リスト (0)</button>
+        <button id="bookBtn">📖 目録本</button>
       </div>
       <div id="suggest"></div>
     </div>
@@ -233,6 +267,16 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
     <div id="savedList"></div>
   </div>
 
+  <div id="bookView" style="display:none">
+    <div class="bookHead">
+      <span class="t">カラオケ目録 ― アーティスト名順</span>
+      <button id="bookBack">検索に戻る</button>
+    </div>
+    <div id="bookCount"></div>
+    <div id="bookCols"></div>
+    <div id="bookTabs"></div>
+  </div>
+
   <div id="worksView" style="display:none">
     <div class="drawHead">
       <span class="t">📺 作品から探す</span>
@@ -256,13 +300,13 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v16
+    アプリ版 v17
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v16.js"></script>
+<script src="app-v17.js"></script>
 </body>
 </html>
