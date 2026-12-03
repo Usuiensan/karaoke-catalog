@@ -167,6 +167,8 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
 #bookNextZone{right:0}
 #bookPrevZone:hover, #bookNextZone:hover{opacity:.55}
 #bookPrevZone.off, #bookNextZone.off{opacity:.06; pointer-events:none}
+#bookMain{position:relative; flex:1; min-height:0; display:flex}
+#bookListBtn{margin-left:auto}
 #bookSpread{flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr;
   position:relative; background:#fff}
 #bookSpread::after{content:''; position:absolute; left:50%; top:0; bottom:0; width:22px;
@@ -300,11 +302,14 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
         <button id="bookSortArtist" class="on">アーティスト名順</button>
         <button id="bookSortPop">ランキング順</button>
       </span>
+      <button id="bookListBtn">🧾 リスト (0)</button>
     </div>
-    <div id="bookSpread"></div>
-    <div id="bookPageNum"></div>
-    <div id="bookPrevZone">‹</div>
-    <div id="bookNextZone">›</div>
+    <div id="bookMain">
+      <div id="bookSpread"></div>
+      <div id="bookPageNum"></div>
+      <div id="bookPrevZone">‹</div>
+      <div id="bookNextZone">›</div>
+    </div>
     <div id="bookTabs"></div>
   </div>
 
@@ -331,13 +336,13 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v30
+    アプリ版 v31
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v30.js"></script>
+<script src="app-v31.js"></script>
 </body>
 </html>
