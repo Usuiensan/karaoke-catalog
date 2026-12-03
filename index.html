@@ -184,6 +184,14 @@ body.bookmode #bookSubTabs.has{display:flex}
 #bookMain{position:relative; flex:1; min-height:0; display:flex}
 #bookListBtn{margin-left:auto}
 #bookFlipBtn.on{background:#fff; color:#000; outline:2px solid #fff; outline-offset:-2px}
+#bookFilterBtn{flex:none; height:36px; font-size:12px; padding:0 8px}
+#bookFilterPanel{display:none; background:#fff; border-bottom:2px solid #000;
+  max-height:38vh; overflow-y:auto; padding:6px 8px}
+#bookFilterPanel.open{display:block}
+#bookFilterPanel .bf-row{display:flex; gap:6px; align-items:center; overflow-x:auto;
+  padding:3px 0; white-space:nowrap}
+#bookFilterPanel .flabel{font-size:11px; color:#333; flex:none}
+#bookFilterPanel select{height:30px; font-size:13px}
 #bookSpread{flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr;
   position:relative; background:#fff}
 #bookSpread::after{content:''; position:absolute; left:50%; top:0; bottom:0; width:22px;
@@ -353,11 +361,13 @@ body.bookmode #bookSubTabs.has{display:flex}
         <button id="bookSortCode">番号順</button>
       </span>
       <span id="bookPageNum"></span>
+      <button id="bookFilterBtn">絞り込み</button>
       <button id="bookFlipBtn">🎲</button>
       <button id="bookListBtn">🧾 リスト (0)</button>
     </div>
     <div id="bookSearchBar"><button id="bookPrevBtn">◀</button><input id="bookQ" type="search" placeholder="曲名・アーティスト・番号で検索" autocomplete="off"><button id="bookNextBtn">▶</button></div>
     <div id="bookMain">
+      <div id="bookFilterPanel"></div>
       <div id="bookSpread"></div>
       <div id="bookPrevZone">‹</div>
       <div id="bookNextZone">›</div>
@@ -389,13 +399,13 @@ body.bookmode #bookSubTabs.has{display:flex}
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v47
+    アプリ版 v48
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v47.js"></script>
+<script src="app-v48.js"></script>
 </body>
 </html>
