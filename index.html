@@ -180,25 +180,24 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
 .b-page.right{padding:12px 22px 10px 18px}
 .b-page-cols{display:grid; gap:0 20px; height:100%}
 .b-col{min-width:0; overflow:hidden}
-.b-range{font-size:10.5px; font-weight:700; height:22px; line-height:22px;
-  border-bottom:2px solid #000; white-space:nowrap; overflow:hidden;
+.b-range{font-size:10.5px; font-weight:700; min-height:22px; line-height:22px;
+  border-bottom:2px solid #000; white-space:normal; overflow-wrap:anywhere;
   box-sizing:border-box; margin-bottom:2px}
 .b-artist{background:#000; color:#fff; font-weight:700; font-size:13.5px;
-  letter-spacing:.05em; padding:0 7px; height:22px; line-height:22px;
-  white-space:nowrap; overflow:hidden; box-sizing:border-box}
-.b-artist .scr, .b-title .scr, .b-first .scr{display:inline-block; white-space:nowrap;
-  animation:bscroll 6s linear infinite}
-@keyframes bscroll{0%,15%{transform:translateX(0)}65%,100%{transform:translateX(calc(-1 * var(--shift, 0px)))}}
+  letter-spacing:.05em; padding:0 7px; min-height:22px; line-height:22px;
+  white-space:normal; overflow-wrap:anywhere; box-sizing:border-box}
+.b-artist.band{font-size:15px; letter-spacing:.35em; text-align:center}
+
 .b-song.inlist{background:#dedede}
-.b-song{display:flex; align-items:baseline; gap:5px; height:22px; line-height:22px;
-  border-bottom:1px dotted #000; box-sizing:border-box; cursor:pointer; overflow:hidden}
-.b-title{flex:1.3; font-weight:600; font-size:12.5px;
-  white-space:nowrap; overflow:hidden}
+.b-song{display:flex; align-items:flex-start; gap:5px; min-height:22px;
+  border-bottom:1px dotted #000; box-sizing:border-box; cursor:pointer}
+.b-title{flex:1.3; font-weight:600; font-size:12.5px; line-height:22px;
+  white-space:normal; overflow-wrap:anywhere}
 
 .b-code{flex:none; font-family:ui-monospace,Menlo,Consolas,monospace;
-  font-weight:700; font-size:12.5px}
-.b-first{flex:1; font-size:10.5px;
-  white-space:nowrap; overflow:hidden}
+  font-weight:700; font-size:12.5px; line-height:22px}
+.b-first{flex:1; font-size:10.5px; line-height:22px;
+  white-space:normal; overflow-wrap:anywhere}
 
 #bookTabs{position:fixed; right:0; top:50%; transform:translateY(-50%);
   display:none; flex-direction:column; z-index:210}
@@ -342,13 +341,13 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v34
+    アプリ版 v35
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v34.js"></script>
+<script src="app-v35.js"></script>
 </body>
 </html>
