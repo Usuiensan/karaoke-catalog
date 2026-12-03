@@ -150,20 +150,20 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   display:none; flex-direction:column; overflow:hidden}
 #bookView.open{display:flex}
 .bookHead{display:flex; align-items:center; gap:10px; background:#000; color:#fff;
-  padding:6px 12px; flex:none}
-.bookHead .t{font-weight:700; letter-spacing:.12em; font-size:15px}
+  padding:5px 10px; flex:none}
 .bookHead button{background:#fff; color:#000; border:none; border-radius:3px;
   padding:5px 11px; font-weight:700; cursor:pointer; font-size:13px}
 #bookSortBtns{display:flex; gap:6px; margin-left:8px}
 #bookSortBtns button{background:transparent; color:#fff; border:1.5px solid #fff}
 #bookSortBtns button.on{background:#fff; color:#000}
-#bookNav{display:flex; align-items:center; gap:12px; padding:5px 12px; flex:none;
-  border-bottom:2px solid #000}
-#bookNav button{background:#000; color:#fff; border:none; border-radius:3px;
-  padding:6px 16px; font-size:14px; font-weight:700; cursor:pointer}
-#bookNav button:disabled{opacity:.3}
-#bookPageInfo{font-weight:700; letter-spacing:.08em; font-size:13px}
-#bookCount{font-size:12px}
+#bookPrevZone, #bookNextZone{position:absolute; top:0; bottom:0; width:64px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:44px; font-weight:300; color:#000; opacity:.22; cursor:pointer;
+  user-select:none; z-index:5}
+#bookPrevZone{left:0}
+#bookNextZone{right:0}
+#bookPrevZone:hover, #bookNextZone:hover{opacity:.55}
+#bookPrevZone.off, #bookNextZone.off{opacity:.06; pointer-events:none}
 #bookSpread{flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr;
   position:relative; background:#fff}
 #bookSpread::after{content:''; position:absolute; left:50%; top:0; bottom:0; width:22px;
@@ -286,20 +286,15 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
 
   <div id="bookView">
     <div class="bookHead">
-      <span class="t">カラオケ目録</span>
+      <button id="bookBack">✕</button>
       <span id="bookSortBtns">
         <button id="bookSortArtist" class="on">アーティスト名順</button>
         <button id="bookSortPop">ランキング順</button>
       </span>
-      <button id="bookBack">検索に戻る</button>
-    </div>
-    <div id="bookCount"></div>
-    <div id="bookNav">
-      <button id="bookPrev">◀ 前の見開き</button>
-      <span id="bookPageInfo"></span>
-      <button id="bookNext">次の見開き ▶</button>
     </div>
     <div id="bookSpread"></div>
+    <div id="bookPrevZone">‹</div>
+    <div id="bookNextZone">›</div>
     <div id="bookTabs"></div>
   </div>
 
@@ -326,13 +321,13 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v20
+    アプリ版 v21
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v20.js"></script>
+<script src="app-v21.js"></script>
 </body>
 </html>
