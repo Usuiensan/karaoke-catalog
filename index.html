@@ -177,14 +177,8 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
 #bookPrevBtn, #bookNextBtn{flex:none; background:#fff; color:#000; border:none;
   border-radius:3px; font-size:15px; padding:7px 16px; cursor:pointer}
 #bookPrevBtn.off, #bookNextBtn.off{opacity:.3; pointer-events:none}
-#bookTabsWrap{background:#fff; border-bottom:2px solid #000; display:none}
-body.bookmode #bookTabsWrap{display:block}
-#bookSubTabs{display:flex; flex-direction:row; gap:4px; overflow-x:auto;
-  padding:3px 6px; min-height:29px; box-sizing:border-box}
-#bookSubTabs button{background:#fff; color:#000; flex:none;
-  border:1.5px solid #000; border-radius:4px;
-  font-size:11px; font-weight:700; padding:4px 8px; cursor:pointer}
-#bookSubTabs button.on{background:#000; color:#fff}
+#bookTabs .subbtn{font-size:11px; padding:4px 6px; border-style:dashed}
+#bookPageNum{cursor:pointer}
 #bookPrevZone, #bookNextZone{position:absolute; top:0; bottom:0; width:64px;
   display:flex; align-items:center; justify-content:center;
   font-size:44px; font-weight:300; color:#000; opacity:.22; cursor:pointer;
@@ -377,12 +371,11 @@ body.bookmode #bookTabsWrap{display:block}
       </span>
       
       <button id="bookFlipBtn">🎲</button>
-      <span id="bookPageNum"></span>
+      <span id="bookPageNum" title="クリックでページ指定"></span>
       <select id="bookMachineSel" title="機種で絞り込み"></select>
       <div id="bookTabs"></div>
       <button id="bookListBtn">🧾 リスト (0)</button>
     </div>
-    <div id="bookTabsWrap"><div id="bookSubTabs"></div></div>
     <div id="bookSearchBar"><button id="bookPrevBtn">◀</button><input id="bookQ" type="search" placeholder="曲名・アーティスト・番号で検索" autocomplete="off"><button id="bookNextBtn">▶</button></div>
     <div id="bookMain">
       <div id="bookSpread"></div>
@@ -415,13 +408,13 @@ body.bookmode #bookTabsWrap{display:block}
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v58
+    アプリ版 v59
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v58.js"></script>
+<script src="app-v59.js"></script>
 </body>
 </html>
