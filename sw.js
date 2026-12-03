@@ -2,9 +2,9 @@
 /* カラオケ目録 Service Worker
    シェル: キャッシュ優先 / data/index.json: ネットワーク優先 /
    data-*.json: キャッシュ優先（URLに ?v=版 が付くので版ごとに保持） */
-const SHELL = 'karaoke-shell-v48';
+const SHELL = 'karaoke-shell-v49';
 const DATA = 'karaoke-data-v1';
-const SHELL_FILES = ['./', 'index.html', 'app-v48.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const SHELL_FILES = ['./', 'index.html', 'app-v49.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
