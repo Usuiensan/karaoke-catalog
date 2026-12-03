@@ -1,0 +1,1163 @@
+'use strict';
+/* カラオケ目録 PWA v7
+データ行: [svc, code, title, title_kana, artist, artist_kana, key, dist_start, pop,
+tieup, flags, first_line, tieup_info]
+svc 0=JOYSOUND 1=DAM。同一曲の複数バージョンはグループ化して表示する。
+グループ代表（プライマリ）は 本人映像>アニメ映像>ライブ映像>本人歌唱>まま音>生演奏>生音>通常 の優先。 */
+const $ = s => document.querySelector(s);
+const SVC_NAME = ['JOYSOUND', 'DAM'];
+let SONGS = [];
+let GROUPS = [];
+let state = { svc: 'all', q: '', sort: 'pop', kana: '', shown: 200,
+filters: new Set(), decade: '', tieup: '', band: '', period: '' };
+let curList = [];
+
+function norm(s) {
+if (!s) return '';
+s = String(s).normalize('NFKC').toLowerCase();
+s = s.replace(/[ぁ-ん]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+return s.replace(/[\s・:：/／「」『』（）()［］\[\]!！?？'".,、。，．\-]/g, '');
+}
+function kanaOf(r) { return r[3] || r[2];}
+function artistKanaOf(r) { return r[5] || r[4];}
+
+/* ---------- バージョン種別とグループ化 ---------- */
+function baseTitle(t) {
+let s = t || '';
+s = s.replace(/《[^》]*》/g, '');
+s = s.replace(/]*】/g, '');
+s = s.replace(/\[[^\]]*\]/g, '');
+s = s.replace(/［[^］]*］/g, '');
+s = s.replace(/[（(][^（）()]*?(本人映像|本人歌唱|アニメ映像|ライブ映像|生演奏|生音|デュエット|ガイドボーカル|ボーカルアシスト|ギタナビ|カラオケ映像|まま音|インスト|オフボーカル)[^（）()]*?[）)]/g, '');
+return s.trim();
+}
+function versionType(r) {
+const t = r[2];
+if (t.includes('サビカラ')) return 'サビカラ';
+if (t.includes('本人映像') || (r[10] & 1)) return '本人映像';
+if (t.includes('アニメ映像') || (r[10] & 2)) return 'アニメ映像';
+if (t.includes('ライブ映像') || (r[10] & 4)) return 'ライブ映像';
+if (t.includes('本人歌唱')) return '本人歌唱';
+if (r[10] & 256) return 'まま音';
+if (t.includes('オリカラ')) return 'オリカラ';
+if (t.includes('生演奏')) return '生演奏';
+if (t.includes('プロオケ')) return 'プロオケ';
+if (t.includes('生音') || (r[10] & 16)) return '生音';
+if (t.includes('デュエット') || (r[10] & 8)) return 'デュエット';
+if (t.includes('ギタナビ')) return 'ギタナビ';
+if (t.includes('ボーカルアシスト')) return 'ボーカルアシスト';
+if (t.includes('ガイドボーカル') || (r[10] & 32)) return 'ガイドボーカル';
+if (r[0] === 0) {
+const c = r[1];
+if (/^9[3-5]\d{4}$/.test(c)) return '旧UGA';
+if (/^84\d{3}$/.test(c)) return '中国語版';
+if (/^85\d{3}$/.test(c)) return '韓国語版';
+if (/^(112|113|114|115|181)\d{3}$/.test(c)) return 'スゴオト';
+if (/^99\d{3}$/.test(c)) return '本人映像・うたいり';
+}
+return '通常';
+}
+const TYPE_PRIORITY = { '本人映像': 0, 'アニメ映像': 1, 'ライブ映像': 2, '本人歌唱': 3,
+'まま音': 4, 'オリカラ': 5, '生演奏': 6, '生音': 7, 'プロオケ': 8, '通常': 9,
+'デュエット': 10, '本人映像・うたいり': 11, 'ガイドボーカル': 12, 'ギタナビ': 13,
+'ボーカルアシスト': 14, '旧UGA': 15, 'スゴオト': 16, '中国語版': 17, '韓国語版': 18,
+'サビカラ': 19 };
+function buildGroups() {
+const map = new Map();
+for (const r of SONGS) {
+const key = r[0] + '|' + norm(baseTitle(r[2])) + '|' + norm(r[4]);
+let g = map.get(key);
+if (!g) { g = { svc: r[0], versions: []}; map.set(key, g);}
+g.versions.push(r);
+}
+GROUPS = [];
+for (const g of map.values()) {
+for (const r of g.versions) r._type = versionType(r);
+g.versions.sort((a, b) => (TYPE_PRIORITY[a._type] - TYPE_PRIORITY[b._type]) ||
+(a[8]?? 1e9) - (b[8]?? 1e9) || a[1].localeCompare(b[1]));
+g.primary = g.versions[0];
+g.title = baseTitle(g.primary[2]);
+g.artist = g.primary[4];
+g.pop = Math.min(...g.versions.map(r => r[8]?? 1e9));
+if (g.pop >= 1e9) g.pop = null;
+g.dist = g.versions.map(r => r[7] || '').sort().pop() || '';
+g.tieup = workName(g.primary) || (g.versions.find(r => workName(r))? workName(g.versions.find(r => workName(r))): '');
+g.first = (g.versions.find(r => r[11]) || {})[11] || '';
+g.ntitle = norm(g.title);
+g.nbkana = norm(baseTitle(kanaOf(g.primary)));
+g.nartist = norm(g.artist);
+g.nakana = norm(artistKanaOf(g.primary));
+g.ntieup = norm(g.tieup);
+g.nfirst = norm(g.first);
+g.popKey = g.pop?? 1e9;
+g.year = parseInt((g.dist || '').slice(0, 4), 10) || 0;
+g.bandLabel = codeBandLabel(g);
+const cp = g.primary[1].split('-');
+g.codeKey = g.svc * 1e12 + (g.svc === 1? (+cp[0]) * 100 + (+cp[1] || 0): parseInt(g.primary[1], 10) || 0);
+g.aKey = kanaGroup(g.nakana) + '|' + smallToFull(g.nakana);
+g.tKey = kanaGroup(g.nbkana) + '|' + smallToFull(g.nbkana);
+GROUPS.push(g);
+}
+}
+
+/* ---------- IndexedDB ---------- */
+function idbOpen() {
+return new Promise((res, rej) => {
+const rq = indexedDB.open('karaoke-catalog', 1);
+rq.onupgradeneeded = () => rq.result.createObjectStore('kv');
+rq.onsuccess = () => res(rq.result);
+rq.onerror = () => rej(rq.error);
+});
+}
+async function idbGet(key) {
+const db = await idbOpen();
+return new Promise(res => {
+const rq = db.transaction('kv').objectStore('kv').get(key);
+rq.onsuccess = () => res(rq.result);
+rq.onerror = () => res(undefined);
+});
+}
+async function idbSet(key, val) {
+const db = await idbOpen();
+return new Promise(res => {
+const tx = db.transaction('kv', 'readwrite');
+tx.objectStore('kv').put(val, key);
+tx.oncomplete = () => res();
+tx.onerror = () => res();
+});
+}
+
+/* ---------- データ読み込み ---------- */
+async function loadData() {
+const bar = $('#bar'), msg = $('#loadMsg');
+let idx = null;
+try {
+const r = await fetch('data/index.json', { cache: 'no-cache'});
+if (r.ok) idx = await r.json();
+} catch (e) { /* offline */}
+const cachedVer = await idbGet('version');
+if (idx && cachedVer === idx.version) {
+const rows = await idbGet('songs');
+if (rows && rows.length) { SONGS = rows; finishLoad(idx); return;}
+}
+if (!idx) {
+const rows = await idbGet('songs');
+if (rows && rows.length) { SONGS = rows; finishLoad({ version: cachedVer || 'offline'}); return;}
+msg.textContent = 'データを取得できませんでした（通信が必要です）';
+return;
+}
+let done = 0;
+const parts = await Promise.all(idx.files.map(async f => {
+const r = await fetch(`data/${f}?v=${idx.version}`);
+const part = await r.json();
+done++;
+msg.textContent = `目録を読み込んでいます… ${done}/${idx.files.length}`;
+bar.style.width = Math.round(done / idx.files.length * 100) + '%';
+return part;
+}));
+const all = [];
+for (const part of parts) for (const row of part) all.push(row);
+SONGS = all;
+idbSet('songs', all).then(() => idbSet('version', idx.version));
+finishLoad(idx);
+}
+function finishLoad(idx) {
+$('#verTxt').textContent = 'データ ' + (idx.version || '');
+for (const r of SONGS) {
+r[14] = norm(r[2]); r[15] = norm(kanaOf(r)); r[16] = norm(r[4]); r[17] = norm(artistKanaOf(r));
+r[18] = norm(r[9]); r[19] = norm(r[11]);
+r._gset = r[13]? new Set(r[13].split(',')): null;
+}
+buildGroups();
+$('#loading').style.display = 'none';
+updateListBtn();
+apply();
+setTimeout(() => { computeJumpSets(); buildJumpBar();}, 30);
+}
+
+/* ---------- 検索・絞り込み ---------- */
+function workName(r) {
+if (!r[9]) return '';
+if (r[0] === 0) return r[9];
+const m = r[9].match(/『([^』]{1,60})』/) || r[9].match(/「([^」]{1,60})」/);
+return m? m[1]: (r[9].length <= 40? r[9]: '');
+}
+function rowPassFilter(r, f) {
+switch (f) {
+case 'honnin': return (r[10] & 1) > 0 || r[2].includes('本人映像') || r[2].includes('本人歌唱');
+case 'anime': return (r[10] & 2) > 0 || r[2].includes('アニメ映像') || r[2].includes('アニメカラオケ');
+case 'live': return (r[10] & 4) > 0 || r[2].includes('ライブ映像');
+case 'namaoto': return (r[10] & 16) > 0 || r[2].includes('生音');
+case 'duet': return (r[10] & 8) > 0 || r[2].includes('デュエット');
+case 'guide': return (r[10] & 32) > 0;
+case 'kids': return (r[10] & 64) > 0;
+case 'new': return (r[10] & 128) > 0 || isRecent(r);
+case 'medley': return r[2].includes('メドレー');
+case 'g_vocaloid': return !!r._gset && r._gset.has('VOCALOID');
+case 'g_anime': return !!r._gset && r._gset.has('アニメ');
+case 'g_western': return !!r._gset && r._gset.has('洋楽');
+case 'g_enka': return !!r._gset && r._gset.has('演歌・歌謡');
+case 'g_kids': return !!r._gset && r._gset.has('童謡');
+case 'g_touhou': return !!r._gset && r._gset.has('東方系');
+}
+return true;
+}
+function isRecent(r) {
+if (!r[7]) return false;
+const d = new Date(r[7]);
+const now = new Date('2026-12-03T00:00:00+09:00');
+const days = (now - d) / 86400000;
+return days >= -30 && days <= 120;
+}
+function flagBadges(r) {
+const b = [];
+if (rowPassFilter(r, 'honnin')) b.push('本人映像');
+if (rowPassFilter(r, 'anime')) b.push('アニメ映像');
+if (rowPassFilter(r, 'live')) b.push('ライブ映像');
+if (rowPassFilter(r, 'namaoto')) b.push('生音');
+if (rowPassFilter(r, 'duet')) b.push('デュエット');
+if (r[10] & 32) b.push('ガイドボーカル');
+if (r[10] & 256) b.push('まま音');
+if (r[2].includes('メドレー')) b.push('メドレー');
+if (r._gset) for (const g of r._gset) b.push(g);
+return b;
+}
+function filtered() {
+let list = sortedGroups();
+if (state.svc!== 'all') list = list.filter(g => g.svc === +state.svc);
+if ((state.sort === 'artist' || state.sort === 'title') && state.kana) {
+const chars = KANA_MAP[state.kana] || state.kana;
+const useTitle = state.sort === 'title';
+list = list.filter(g => chars.includes((useTitle ? g.nbkana : g.nakana).charAt(0)));
+}
+if (state.sort === 'pop' && state.band) {
+if (state.band === 'none') list = list.filter(g => !g.pop);
+else {
+const bp = state.band.split('-');
+list = list.filter(g => g.pop && g.pop >= +bp[0] && g.pop <= +bp[1]);
+}
+}
+if (state.sort === 'code' && state.band) {
+list = list.filter(g => {
+const l = g.bandLabel;
+if (state.band.startsWith('J5:')) return l.includes('5桁') && l.charAt(9) === state.band[3];
+if (state.band.startsWith('J6:')) return !l.includes('5桁') && l.startsWith('JOYSOUND ' + state.band[3]);
+return l === state.band;
+});
+}
+if (state.sort === 'new' && state.period) {
+if (state.period === 'unknown') list = list.filter(g => !g.dist);
+else if (state.period.length === 4) list = list.filter(g => (g.dist || '').startsWith(state.period));
+else list = list.filter(g => (g.dist || '').slice(0, 7) === state.period);
+}
+const q = norm(state.q);
+if (q) {
+const isCode = /^[0-9-]+$/.test(state.q.trim());
+list = list.filter(g => {
+if (isCode) return g.versions.some(r => r[1].replace('-', '').startsWith(q));
+return g.ntitle.includes(q) || g.nbkana.includes(q) || g.nartist.includes(q) ||
+g.nakana.includes(q) || g.ntieup.includes(q) || g.nfirst.includes(q) ||
+g.versions.some(r => r[14].includes(q));
+});
+}
+if (state.tieup) list = list.filter(g => g.tieup === state.tieup);
+if (state.decade) {
+list = list.filter(g => {
+if (!g.year) return state.decade === 'old';
+if (state.decade === 'old') return g.year < 1990;
+return Math.floor(g.year / 10) * 10 === +state.decade;
+});
+}
+for (const f of state.filters) list = list.filter(g => g.versions.some(r => rowPassFilter(r, f)));
+return list;
+}
+function kanaGroup(k) {
+if (!k) return 2;
+const c = k.charAt(0);
+if (c >= 'ァ' && c <= 'ヶ') return 0;
+if (c >= 'a' && c <= 'z') return 1;
+return 2;
+}
+function codeBandLabel(g) {
+const c = g.primary[1];
+if (g.svc === 1) {
+const head = parseInt(c.split('-')[0], 10);
+return 'DAM ' + Math.floor(head / 1000) * 1000 + '番台';
+}
+if (c.length >= 6) return 'JOYSOUND ' + c.slice(0, 2) + 'xxxx帯';
+if (c.length === 5) return 'JOYSOUND ' + c.slice(0, 1) + 'xxxx帯（5桁）';
+return 'JOYSOUND 旧番号（〜4桁）';
+}
+function groupLabelFor(g) {
+if (state.sort === 'pop') {
+if (!g.pop) return '順位なし';
+const b = Math.floor((g.pop - 1) / 100) * 100 + 1;
+return b + '〜' + (b + 99) + '位';
+}
+if (state.sort === 'code') return codeBandLabel(g);
+if (state.sort === 'new') {
+if (!g.dist) return '配信日不明';
+return g.dist.slice(0, 4) + '年' + (+g.dist.slice(5, 7)) + '月';
+}
+const k = state.sort === 'title'? g.nbkana: g.nakana;
+const gr = kanaGroup(k);
+if (gr === 1) return '英字';
+if (gr === 2) return 'その他';
+const c = k.charAt(0);
+for (const row of KANA_ROWS) if ((KANA_MAP[row] || '').includes(c)) return row + '行';
+return 'ア行';
+}
+const SMALL_KANA = { 'ァ': 'ア', 'ィ': 'イ', 'ゥ': 'ウ', 'ェ': 'エ', 'ォ': 'オ',
+'ッ': 'ツ', 'ャ': 'ヤ', 'ュ': 'ユ', 'ョ': 'ヨ', 'ヮ': 'ワ', 'ヵ': 'カ', 'ヶ': 'ケ'};
+function smallToFull(s) { return s.replace(/[ァィゥェォッャュョヮヵヶ]/g, c => SMALL_KANA[c]);}
+const SORTED_CACHE = {};
+function sortedGroups() {
+const by = state.sort;
+if (SORTED_CACHE[by]) return SORTED_CACHE[by];
+const cmp = {
+pop: (a, b) => a.popKey - b.popKey || a.codeKey - b.codeKey,
+code: (a, b) => a.codeKey - b.codeKey || (a.tKey < b.tKey? -1: a.tKey > b.tKey? 1: 0),
+artist: (a, b) => (a.aKey < b.aKey? -1: a.aKey > b.aKey? 1: 0) || (a.tKey < b.tKey? -1: a.tKey > b.tKey? 1: 0),
+title: (a, b) => (a.tKey < b.tKey? -1: a.tKey > b.tKey? 1: 0) || (a.aKey < b.aKey? -1: a.aKey > b.aKey? 1: 0),
+new: (a, b) => (a.dist < b.dist? 1: a.dist > b.dist? -1: 0) || a.popKey - b.popKey,
+}[by];
+const arr = GROUPS.slice().sort(cmp);
+SORTED_CACHE[by] = arr;
+return arr;
+}
+function sortList(list) {
+const by = {
+pop: (a, b) => (a.pop?? 1e9) - (b.pop?? 1e9) || a.primary[1].localeCompare(b.primary[1]),
+code: (a, b) => a.svc - b.svc || a.primary[1].localeCompare(b.primary[1], 'ja', { numeric: true}),
+artist: (a, b) => kanaGroup(a.nakana) - kanaGroup(b.nakana) ||
+a.nakana.localeCompare(b.nakana, 'ja') || a.nbkana.localeCompare(b.nbkana, 'ja'),
+title: (a, b) => kanaGroup(a.nbkana) - kanaGroup(b.nbkana) ||
+a.nbkana.localeCompare(b.nbkana, 'ja'),
+new: (a, b) => (b.dist || '').localeCompare(a.dist || '') || (a.pop?? 1e9) - (b.pop?? 1e9),
+}[state.sort];
+return list.slice().sort(by);
+}
+function apply() {
+curList = filtered();
+state.shown = 200;
+render();
+}
+function chipsFor(g) {
+const r = g.primary;
+const c = [];
+if (g.pop) c.push('人気' + g.pop + '位圏');
+if (r[6]!== null && r[6]!== undefined && r[6]!== '') c.push('キー ' + (r[6] > 0? '+' + r[6]: r[6]));
+if (g.dist) c.push('配信 ' + g.dist);
+for (const b of flagBadges(r)) c.push(b);
+return c.join(' ・ ');
+}
+function versionsLine(g) {
+return g.versions.map(r => r._type + ' ' + r[1]).join(' ／ ');
+}
+let renderedCount = 0;
+let lastGroupLabel = null;
+function appendSlice() {
+const el = $('#list');
+const frag = document.createDocumentFragment();
+const to = Math.min(state.shown, curList.length);
+for (let i = renderedCount; i < to; i++) {
+const g = curList[i];
+const gl = groupLabelFor(g);
+if (gl!== lastGroupLabel) {
+lastGroupLabel = gl;
+const h = document.createElement('div');
+h.className = 'cat-head';
+h.textContent = gl;
+frag.appendChild(h);
+}
+const r = g.primary;
+const d = document.createElement('div');
+d.className = 'row';
+d.innerHTML = `<div class="code svc${g.svc}"><small>${SVC_NAME[g.svc]}</small>${r[1]}</div>
+<div class="meta"><div class="title"></div><div class="artist"></div>
+<div class="first"></div><div class="tieup"></div><div class="vers"></div>
+<div class="chips">${chipsFor(g)}</div></div>
+<button class="addbtn" title="リストに入れる">＋</button>`;
+d.querySelector('.title').textContent = g.title;
+d.querySelector('.artist').textContent = g.artist;
+const fe = d.querySelector('.first');
+if (g.first) fe.textContent = '♪ ' + g.first; else fe.remove();
+const te = d.querySelector('.tieup');
+if (g.tieup) te.textContent = '📺 ' + g.tieup; else te.remove();
+const ve = d.querySelector('.vers');
+if (g.versions.length > 1) ve.textContent = versionsLine(g); else ve.remove();
+d.querySelector('.addbtn').onclick = e => { e.stopPropagation(); addToList(r);};
+d.onclick = () => showDetail(g);
+frag.appendChild(d);
+}
+renderedCount = to;
+el.appendChild(frag);
+$('#more').style.display = curList.length > renderedCount? '': 'none';
+}
+function render() {
+const totalVer = curList.reduce((n, g) => n + g.versions.length, 0);
+$('#count').textContent = curList.length.toLocaleString() + ' 曲（全' +
+totalVer.toLocaleString() + 'バージョン）' +
+(state.sort === 'pop'? '（人気順は順位取得済みの曲が先頭）': '');
+$('#list').innerHTML = '';
+renderedCount = 0;
+lastGroupLabel = null;
+appendSlice();
+}
+function renderMore() { appendSlice();}
+/* スクロールで自動で続きを読み込む（遅延読み込み） */
+let scrollTick = false;
+window.addEventListener('scroll', () => {
+if (scrollTick) return;
+scrollTick = true;
+requestAnimationFrame(() => {
+scrollTick = false;
+if ($('#searchView').style.display === 'none') return;
+if (curList.length <= renderedCount) return;
+if (window.scrollY + window.innerHeight > document.body.scrollHeight - 1400) {
+state.shown += 400;
+renderMore();
+}
+});
+}, { passive: true });
+
+/* ---------- 詳細 ---------- */
+function showDetail(g) {
+const rows = [
+['サービス', SVC_NAME[g.svc]],
+['曲名', g.title],
+['アーティスト', g.artist],
+['唄い出し', g.first || '―'],
+['タイアップ', g.primary[9] || '―'],
+];
+$('#detail').innerHTML =
+`<div class="dtitle"></div><div class="dartist"></div><table>` +
+rows.map(([k]) => `<tr><td class="k">${k}</td><td class="v"></td></tr>`).join('') +
+`</table><div class="vlist"></div>
+<div class="acts"><button id="closeBtn">閉じる</button></div>`;
+$('#detail').querySelector('.dtitle').textContent = g.title;
+$('#detail').querySelector('.dartist').textContent = g.artist;
+const vs = $('#detail').querySelectorAll('td.v');
+rows.forEach(([, v], i) => vs[i].textContent = v);
+const vl = $('#detail').querySelector('.vlist');
+for (const r of g.versions) {
+const d = document.createElement('div');
+d.className = 'vrow';
+d.innerHTML = `<span class="vtype">${r._type}</span>
+<span class="vcode svc${g.svc}">${r[1]}</span>
+<span class="vmeta"></span><button class="vadd">＋ リストに入れる</button>`;
+const meta = [];
+if (r[6]!== null && r[6]!== undefined && r[6]!== '') meta.push('キー' + r[6]);
+if (r[7]) meta.push('配信 ' + r[7]);
+if (r[11]) meta.push('♪ ' + r[11]);
+d.querySelector('.vmeta').textContent = meta.join(' ・ ');
+d.querySelector('.vadd').onclick = () => addToList(r);
+vl.appendChild(d);
+}
+$('#closeBtn').onclick = closeDetail;
+$('#detail').classList.add('show');
+$('#scrim').classList.add('show');
+}
+function closeDetail() {
+$('#detail').classList.remove('show');
+$('#scrim').classList.remove('show');
+}
+$('#scrim').onclick = closeDetail;
+
+/* ---------- 端末保存リスト ---------- */
+const LIST_KEY = 'karaoke-saved-list-v1';
+function loadList() {
+try { return JSON.parse(localStorage.getItem(LIST_KEY) || '[]');}
+catch (e) { return [];}
+}
+function saveList(list) { localStorage.setItem(LIST_KEY, JSON.stringify(list));}
+function addToList(r) {
+const list = loadList();
+if (list.some(x => x.svc === r[0] && x.code === r[1])) {
+toast('すでにリストに入っています');
+return;
+}
+list.push({ svc: r[0], code: r[1], type: r._type || versionType(r),
+title: baseTitle(r[2]), artist: r[4]});
+saveList(list);
+updateListBtn();
+toast(`リストに追加: ${SVC_NAME[r[0]]} ${r[1]}`);
+}
+function updateListBtn() {
+const label = `🧾 リスト (${loadList().length})`;
+$('#listBtn').textContent = label;
+const bb = $('#bookListBtn');
+if (bb) bb.textContent = label;
+}
+function openList() {
+const list = loadList();
+const el = $('#savedList');
+el.innerHTML = '';
+if (!list.length) {
+el.innerHTML = '<div class="empty">まだ何も入っていません。曲の「＋」や詳細から追加できます。</div>';
+} else {
+list.forEach((x, i) => {
+const d = document.createElement('div');
+d.className = 'saved-row';
+d.innerHTML = `<div class="code svc${x.svc}"><small>${SVC_NAME[x.svc]} ・ ${x.type}</small>${x.code}</div>
+<div class="meta"><div class="title"></div><div class="artist"></div></div>
+<button class="del">削除</button>`;
+d.querySelector('.title').textContent = x.title;
+d.querySelector('.artist').textContent = x.artist;
+d.querySelector('.del').onclick = () => {
+const l = loadList();
+l.splice(i, 1);
+saveList(l);
+updateListBtn();
+openList();
+};
+el.appendChild(d);
+});
+}
+$('#searchView').style.display = 'none';
+$('#drawView').style.display = 'none';
+$('#worksView').style.display = 'none';
+$('#listView').style.display = 'block';
+window.scrollTo(0, 0);
+}
+$('#listBtn').onclick = openList;
+$('#listBack').onclick = () => {
+$('#listView').style.display = 'none';
+$('#searchView').style.display = 'block';
+};
+$('#listClear').onclick = () => {
+if (!loadList().length) return;
+if (confirm('リストを全て消しますか？')) {
+saveList([]);
+updateListBtn();
+openList();
+}
+};
+let toastTimer = null;
+function toast(msg) {
+const t = $('#toast');
+t.textContent = msg;
+t.classList.add('show');
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* ---------- 五十音 ---------- */
+const KANA_ROWS = ['ア', 'カ', 'サ', 'タ', 'ナ', 'ハ', 'マ', 'ヤ', 'ラ', 'ワ'];
+const KANA_MAP = { 'ア': 'アィウェオ', 'カ': 'カキクケコガギグゲゴ', 'サ': 'サシスセソザジズゼゾ',
+'タ': 'タチツテトダヂヅデド', 'ナ': 'ナニヌネノ', 'ハ': 'ハヒフヘホバビブベボパピプペポ',
+'マ': 'マミムメモ', 'ヤ': 'ヤユヨ', 'ラ': 'ラリルレロ', 'ワ': 'ワヲン'};
+function buildJumpBar() {
+const box = $('#kanaBox');
+box.innerHTML = '';
+const mkBtn = (label, on, fn) => {
+const b = document.createElement('button');
+b.textContent = label;
+if (on) b.className = 'on';
+b.onclick = fn;
+box.appendChild(b);
+};
+if (state.sort === 'artist' || state.sort === 'title') {
+mkBtn('全', !state.kana, () => { state.kana = ''; buildJumpBar(); apply(); });
+for (const row of KANA_ROWS) {
+mkBtn(row, state.kana === row, () => {
+state.kana = state.kana === row ? '' : row; buildJumpBar(); apply();
+});
+}
+return;
+}
+if (state.sort === 'pop') {
+mkBtn('全て', !state.band, () => { state.band = ''; buildJumpBar(); apply(); });
+for (const [lo, hi] of POP_BANDS) {
+const key = lo + '-' + hi;
+const label = hi >= 999999 ? lo + '位〜' : lo + '〜' + hi + '位';
+mkBtn(label, state.band === key, () => {
+state.band = state.band === key ? '' : key; buildJumpBar(); apply();
+});
+}
+mkBtn('順位なし', state.band === 'none', () => {
+state.band = state.band === 'none' ? '' : 'none'; buildJumpBar(); apply();
+});
+return;
+}
+if (state.sort === 'code') {
+mkBtn('全て', !state.band, () => { state.band = ''; buildJumpBar(); apply(); });
+for (const b of CODE_BANDS) {
+mkBtn(b.label, state.band === b.key, () => {
+state.band = state.band === b.key ? '' : b.key; buildJumpBar(); apply();
+});
+}
+return;
+}
+if (state.sort === 'new') {
+mkBtn('全て', !state.period, () => { state.period = ''; buildJumpBar(); apply(); });
+for (const p of PERIODS) {
+const label = p.length === 4 ? p + '年' :
+p === 'unknown' ? '配信日不明' : p.slice(0, 4) + '年' + (+p.slice(5, 7)) + '月';
+mkBtn(label, state.period === p, () => {
+state.period = state.period === p ? '' : p; buildJumpBar(); apply();
+});
+}
+}
+}
+let CODE_BANDS = [];
+let PERIODS = [];
+let POP_BANDS = [];
+function computeJumpSets() {
+const bands = new Set();
+for (const g of GROUPS) bands.add(codeBandLabel(g));
+const coarse = new Map();
+for (const l of bands) {
+if (l.startsWith('DAM')) coarse.set(l, { key: l, label: l, ord: 100 + parseInt(l.slice(4), 10) });
+else if (l.includes('旧番号')) coarse.set(l, { key: l, label: 'JOY 旧番号（〜4桁）', ord: 0 });
+else if (l.includes('5桁')) coarse.set('J5:' + l.charAt(9),
+{ key: 'J5:' + l.charAt(9), label: 'JOY ' + l.charAt(9) + 'xxxx帯（5桁）', ord: 10 + +l.charAt(9) });
+else coarse.set('J6:' + l.charAt(9),
+{ key: 'J6:' + l.charAt(9), label: 'JOY ' + l.charAt(9) + 'xxxxx帯', ord: 20 + +l.charAt(9) });
+}
+CODE_BANDS = [...coarse.values()].sort((a, b) => a.ord - b.ord);
+const cand = [[1, 100], [101, 500], [501, 1000], [1001, 2000], [2001, 3000],
+[3001, 5000], [5001, 999999]];
+const popPresent = cand.map(() => false);
+for (const g of GROUPS) if (g.pop) cand.forEach(([lo, hi], i) => { if (g.pop >= lo && g.pop <= hi) popPresent[i] = true;});
+POP_BANDS = cand.filter((_, i) => popPresent[i]);
+const months = new Map();
+for (const g of GROUPS) if (g.dist) {
+const m = g.dist.slice(0, 7);
+months.set(m, (months.get(m) || 0) + 1);
+}
+const sorted = [...months.keys()].sort().reverse();
+PERIODS = sorted.slice(0, 12);
+const restYears = [...new Set(sorted.slice(12).map(m => m.slice(0, 4)))];
+PERIODS.push(...restYears);
+if (GROUPS.some(g => !g.dist)) PERIODS.push('unknown');
+}
+
+/* ---------- 入力候補 ---------- */
+function hideSuggest() { $('#suggest').style.display = 'none';}
+function showSuggest() {
+const raw = $('#q').value;
+const q = norm(raw);
+const box = $('#suggest');
+if (!q || /^[0-9-]+$/.test(raw.trim())) { hideSuggest(); return;}
+const artists = new Map(), titles = [];
+for (const g of GROUPS) {
+if (state.svc!== 'all' && g.svc!== +state.svc) continue;
+if ((g.nartist.startsWith(q) || g.nakana.startsWith(q)) &&!artists.has(g.nartist)) artists.set(g.nartist, g);
+if ((g.ntitle.startsWith(q) || g.nbkana.startsWith(q)) && titles.length < 30) titles.push(g);
+if (artists.size >= 4 && titles.length >= 6) break;
+}
+const items = [];
+for (const g of [...artists.values()].slice(0, 4)) items.push({ kind: 'a', label: g.artist, sub: 'アーティスト', q: g.artist});
+for (const g of titles.slice(0, 6)) {
+if (items.length >= 9) break;
+items.push({ kind: 't', label: g.title, sub: g.artist + ' ・ ' + SVC_NAME[g.svc] + ' ' + g.primary[1], q: g.title});
+}
+if (!items.length) { hideSuggest(); return;}
+box.innerHTML = '';
+for (const it of items) {
+const d = document.createElement('div');
+d.className = 'sg';
+d.innerHTML = `<span class="tag ${it.kind === 'a'? 'a': ''}">${it.kind === 'a'? '歌手': '曲'}</span><span class="lb"></span><span class="sub"></span>`;
+d.querySelector('.lb').textContent = it.label;
+d.querySelector('.sub').textContent = it.sub;
+d.onmousedown = e => {
+e.preventDefault();
+$('#q').value = it.q;
+state.q = it.q;
+hideSuggest();
+apply();
+};
+box.appendChild(d);
+}
+box.style.display = 'block';
+}
+
+/* ---------- ランダム30連 ---------- */
+function draw() {
+let pool = GROUPS;
+if (state.svc!== 'all') pool = pool.filter(g => g.svc === +state.svc);
+const picked = new Set(), out = [];
+while (out.length < 30 && picked.size < pool.length) {
+const i = Math.floor(Math.random() * pool.length);
+if (picked.has(i)) continue;
+picked.add(i);
+out.push(pool[i]);
+}
+const g2 = $('#drawGrid');
+g2.innerHTML = '';
+out.forEach((g, i) => {
+const r = g.primary;
+const d = document.createElement('div');
+d.className = 'card';
+d.innerHTML = `<div class="no">No.${i + 1} ・ ${SVC_NAME[g.svc]} ・ ${r._type}</div>
+<div class="cd svc${g.svc}">${r[1]}</div><div class="ti"></div><div class="ar"></div>
+<div class="vers"></div><button class="vadd">＋ リストに入れる</button>`;
+d.querySelector('.ti').textContent = g.title;
+d.querySelector('.ar').textContent = g.artist;
+const ve = d.querySelector('.vers');
+if (g.versions.length > 1) ve.textContent = versionsLine(g); else ve.remove();
+d.querySelector('.vadd').onclick = e => { e.stopPropagation(); addToList(r);};
+d.onclick = () => showDetail(g);
+g2.appendChild(d);
+});
+$('#searchView').style.display = 'none';
+$('#listView').style.display = 'none';
+$('#worksView').style.display = 'none';
+$('#drawView').style.display = 'block';
+window.scrollTo(0, 0);
+}
+
+/* ---------- 作品ビュー ---------- */
+function openWorks() {
+const counts = new Map();
+for (const g of GROUPS) {
+if (state.svc!== 'all' && g.svc!== +state.svc) continue;
+if (g.tieup) counts.set(g.tieup, (counts.get(g.tieup) || 0) + 1);
+}
+const list = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+const el = $('#worksList');
+el.innerHTML = '';
+const wq = norm($('#worksQ').value || '');
+let shown = 0;
+for (const [w, c] of list) {
+if (wq &&!norm(w).includes(wq)) continue;
+if (++shown > 300) break;
+const d = document.createElement('div');
+d.className = 'work-row';
+d.innerHTML = '<span class="wname"></span><span class="wcount"></span>';
+d.querySelector('.wname').textContent = w;
+d.querySelector('.wcount').textContent = c + '曲';
+d.onclick = () => {
+state.tieup = w;
+$('#tieupBar').style.display = '';
+$('#tieupName').textContent = w;
+closeWorks();
+apply();
+};
+el.appendChild(d);
+}
+$('#worksCount').textContent = counts.size.toLocaleString() + ' 作品';
+$('#searchView').style.display = 'none';
+$('#drawView').style.display = 'none';
+$('#listView').style.display = 'none';
+$('#worksView').style.display = 'block';
+window.scrollTo(0, 0);
+}
+function closeWorks() {
+$('#worksView').style.display = 'none';
+$('#searchView').style.display = 'block';
+}
+
+
+/* ---------- 目録本モード（紙の本：全画面・見開き・1ページ固定・スクロールなし） ---------- */
+const BOOK_ROWH = 22;
+let bookItems = [];
+let bookStarts = [];   // {start, head} の配列（見開き単位）
+let bookSpreadIdx = 0;
+let bookSort = 'artist';
+let bookColsPerPage = 2;
+let bookColW = 300;
+const bookCtx = document.createElement('canvas').getContext('2d');
+function textW(s, font) { bookCtx.font = font; return bookCtx.measureText(s).width; }
+let bookLinesPerCol = 30;
+function bookRowOf(g) {
+const c = (g.nakana || '').charAt(0);
+for (const row of KANA_ROWS) if ((KANA_MAP[row] || '').includes(c)) return row;
+if (c >= 'a' && c <= 'z') return '英';
+return '他';
+}
+function buildBookItems() {
+bookItems = [];
+const src = curList.slice();
+if (bookSort === 'pop') {
+src.sort((a, b) => a.popKey - b.popKey || a.codeKey - b.codeKey);
+let lastBand = null;
+let noRankStarted = false;
+for (const g of src) {
+if (!g.pop) {
+if (!noRankStarted) { noRankStarted = true; bookItems.push({ t: 'x'}); }
+for (const r of g.versions) bookItems.push({ t: 's', g, r});
+continue;
+}
+const band = Math.floor((g.pop - 1) / 100) * 100 + 1;
+if (band!== lastBand) {
+lastBand = band;
+bookItems.push({ t: 'h', label: `ランキング ${band} 〜 ${band + 99}`, row: String(band) });
+}
+for (const r of g.versions) bookItems.push({ t: 's', g, r});
+}
+} else if (bookSort === 'code') {
+const lines = [];
+for (const g of src) for (const r of g.versions) lines.push({ g, r, num: parseInt(String(r[1]).replace(/\D/g, ''), 10) || 0 });
+lines.sort((a, b) => a.num - b.num || a.r[0] - b.r[0]);
+let lastBand = null;
+for (const ln of lines) {
+const band = Math.floor(ln.num / 100000) * 100000;
+if (band!== lastBand) {
+lastBand = band;
+bookItems.push({ t: 'h', label: `${band.toLocaleString()} 〜 ${(band + 99999).toLocaleString()}`, row: String(band) });
+}
+bookItems.push({ t: 's', g: ln.g, r: ln.r });
+}
+} else {
+src.sort((a, b) => (a.aKey < b.aKey? -1: a.aKey > b.aKey? 1: 0) || (a.tKey < b.tKey? -1: a.tKey > b.tKey? 1: 0));
+let lastArtist = null;
+for (const g of src) {
+if (g.artist!== lastArtist) {
+lastArtist = g.artist;
+bookItems.push({ t: 'h', label: g.artist, row: bookRowOf(g)});
+}
+for (const r of g.versions) bookItems.push({ t: 's', g, r});
+}
+}
+}
+/* startIdx から1見開き分を column 配列に割る。headBefore は直前の見出し */
+function layoutSpread(startIdx, headBefore) {
+const totalCols = bookColsPerPage * 2;
+const columns = [];
+let idx = startIdx;
+let head = headBefore;
+for (let c = 0; c < totalCols; c++) {
+const col = [];
+let lines = 0;
+let colHead = head;
+while (idx < bookItems.length && lines < bookLinesPerCol) {
+const it = bookItems[idx];
+if (it.t === 'x') {
+colHead = null;
+head = null;
+idx++;
+continue;
+}
+if (it.t === 'h') {
+col.push(it);
+colHead = it;
+head = it;
+lines++;
+idx++;
+} else {
+if (lines === 0 && colHead && !(col.length && col[col.length - 1].t === 'h')) {
+col.push({ t: 'h', label: colHead.label, row: colHead.row, cont: true});
+lines++;
+if (lines >= bookLinesPerCol) break;
+}
+col.push(it);
+lines++;
+idx++;
+}
+}
+columns.push(col);
+head = colHead;
+}
+return { columns, nextIdx: idx, headAfter: head};
+}
+function computeStarts() {
+bookStarts = [];
+let idx = 0;
+let head = null;
+while (idx < bookItems.length) {
+bookStarts.push({ start: idx, head});
+const lay = layoutSpread(idx, head);
+idx = lay.nextIdx;
+head = lay.headAfter;
+if (lay.nextIdx === bookStarts[bookStarts.length - 1].start) break;
+}
+if (!bookStarts.length) bookStarts.push({ start: 0, head: null});
+}
+function measureBook() {
+const spread = $('#bookSpread');
+const innerH = spread.clientHeight - 22;
+bookLinesPerCol = Math.max(10, Math.floor(innerH / BOOK_ROWH));
+bookColsPerPage = 2;
+const pageW = spread.clientWidth / 2;
+bookColW = (pageW - 40 - 20) / 2;
+}
+function bookSongEl(it) {
+const r = it.r;
+const d = document.createElement('div');
+d.className = 'b-song';
+const fl = r[11] || it.g.first || '';
+d.innerHTML = `<span class="b-title"></span><span class="b-code">${r[1]}</span>` +
+`<span class="b-first"></span>`;
+const tEl = d.querySelector('.b-title');
+const fEl = d.querySelector('.b-first');
+const codeW = textW(r[1], '700 12.5px ui-monospace, Menlo, Consolas, monospace') + 10;
+const avail = Math.max(60, bookColW - codeW);
+function fillScroll(el, text, font, w) {
+const tw = textW(text, font);
+if (tw > w) {
+const s = document.createElement('span');
+s.className = 'scr';
+s.textContent = text;
+s.style.setProperty('--shift', Math.ceil(tw - w + 4) + 'px');
+s.style.animationDuration = Math.max(3, (tw - w) / 28 + 2.5) + 's';
+el.appendChild(s);
+} else el.textContent = text;
+}
+fillScroll(tEl, r[2], '600 12.5px sans-serif', avail * 0.565);
+if (fl) fillScroll(fEl, fl, '10.5px sans-serif', avail * 0.435);
+if (loadList().some(s => s.svc === r[0] && s.code === r[1])) d.classList.add('inlist');
+d.onclick = () => {
+const list = loadList();
+const i = list.findIndex(s => s.svc === r[0] && s.code === r[1]);
+if (i >= 0) list.splice(i, 1);
+else list.push({ svc: r[0], code: r[1], type: r._type || versionType(r),
+title: baseTitle(r[2]), artist: r[4]});
+saveList(list);
+updateListBtn();
+d.classList.toggle('inlist', i < 0);
+};
+return d;
+}
+function bookHeaderEl(it) {
+const hd = document.createElement('div');
+hd.className = 'b-artist';
+const label = it.label + (it.cont? '（続き）': '');
+const lw = textW(label, '700 13.5px sans-serif');
+if (lw > bookColW - 14) {
+const s = document.createElement('span');
+s.className = 'scr';
+s.textContent = label;
+s.style.setProperty('--shift', Math.ceil(lw - bookColW + 18) + 'px');
+s.style.animationDuration = Math.max(3, (lw - bookColW) / 28 + 2.5) + 's';
+hd.appendChild(s);
+} else hd.textContent = label;
+hd.dataset.row = it.row;
+return hd;
+}
+function renderSpread() {
+const spread = $('#bookSpread');
+spread.innerHTML = '';
+const st = bookStarts[bookSpreadIdx];
+const lay = layoutSpread(st.start, st.head);
+for (let p = 0; p < 2; p++) {
+const pg = document.createElement('div');
+pg.className = 'b-page ' + (p === 0? 'left': 'right');
+const cols = document.createElement('div');
+cols.className = 'b-page-cols';
+cols.style.gridTemplateColumns = `repeat(${bookColsPerPage}, 1fr)`;
+for (let c = 0; c < bookColsPerPage; c++) {
+const col = document.createElement('div');
+col.className = 'b-col';
+for (const it of lay.columns[p * bookColsPerPage + c]) {
+col.appendChild(it.t === 'h'? bookHeaderEl(it): bookSongEl(it));
+}
+cols.appendChild(col);
+}
+pg.appendChild(cols);
+spread.appendChild(pg);
+}
+$('#bookPrevZone').classList.toggle('off', bookSpreadIdx <= 0);
+$('#bookPageNum').textContent = `${bookSpreadIdx + 1} / ${bookStarts.length}`;
+$('#bookNextZone').classList.toggle('off', bookSpreadIdx >= bookStarts.length - 1);
+}
+function paginateBook(keepItemIdx) {
+measureBook();
+computeStarts();
+if (keepItemIdx != null) {
+let s = 0;
+for (let i = 0; i < bookStarts.length; i++) if (bookStarts[i].start <= keepItemIdx) s = i;
+bookSpreadIdx = s;
+}
+if (bookSpreadIdx >= bookStarts.length) bookSpreadIdx = bookStarts.length - 1;
+renderSpread();
+buildBookTabs();
+}
+function renderBook() {
+buildBookItems();
+bookSpreadIdx = 0;
+paginateBook(null);
+}
+function buildBookTabs() {
+const box = $('#bookTabs');
+box.innerHTML = '';
+const firstIdx = new Map();
+bookItems.forEach((it, i) => {
+if (it.t === 'h' && !firstIdx.has(it.row)) firstIdx.set(it.row, i);
+});
+const spreadOf = (itemIdx) => {
+let s = 0;
+for (let i = 0; i < bookStarts.length; i++) if (bookStarts[i].start <= itemIdx) s = i;
+return s;
+};
+let tabDefs;
+if (bookSort === 'code') {
+tabDefs = [...firstIdx.entries()]
+.sort((a, b) => +a[0] - +b[0])
+.map(([k, i]) => ({ label: (+k / 10000) + '万〜', idx: i }));
+} else if (bookSort === 'pop') {
+const blocks = new Map();
+bookItems.forEach((it, i) => {
+if (it.t!== 'h') return;
+if (it.row === 'none') { if (!blocks.has('none')) blocks.set('none', i); return; }
+const blk = Math.floor((+it.row - 1) / 500) * 500 + 1;
+if (!blocks.has(blk)) blocks.set(blk, i);
+});
+tabDefs = [...blocks.entries()]
+.sort((a, b) => (a[0] === 'none'? 1e9: a[0]) - (b[0] === 'none'? 1e9: b[0]))
+.map(([k, i]) => ({ label: k === 'none'? '順位なし': k + '〜', idx: i}));
+} else {
+tabDefs = [...KANA_ROWS, '英', '他'].filter(r => firstIdx.has(r))
+.map(r => ({ label: r, idx: firstIdx.get(r)}));
+}
+for (const td of tabDefs) {
+const b = document.createElement('button');
+b.textContent = td.label;
+b.onclick = () => {
+stopFlip();
+document.querySelectorAll('#bookTabs button').forEach(x => x.classList.toggle('on', x === b));
+bookSpreadIdx = spreadOf(td.idx);
+renderSpread();
+};
+box.appendChild(b);
+}
+}
+function setBookSort(s) {
+stopFlip();
+bookSort = s;
+$('#bookSortArtist').classList.toggle('on', s === 'artist');
+$('#bookSortPop').classList.toggle('on', s === 'pop');
+$('#bookSortCode').classList.toggle('on', s === 'code');
+renderBook();
+}
+let bookFlipTimer = null;
+function stopFlip() {
+if (bookFlipTimer) { clearInterval(bookFlipTimer); bookFlipTimer = null;
+$('#bookFlipBtn').classList.remove('on'); }
+}
+function toggleFlip() {
+if (bookFlipTimer) { stopFlip(); return; }
+if (bookStarts.length < 2) return;
+$('#bookFlipBtn').classList.add('on');
+bookFlipTimer = setInterval(() => {
+bookSpreadIdx = Math.floor(Math.random() * bookStarts.length);
+renderSpread();
+}, 80);
+}
+function openBook() {
+apply();
+$('#bookView').classList.add('open');
+document.body.classList.add('bookmode');
+document.body.style.overflow = 'hidden';
+renderBook();
+}
+function closeBook() {
+stopFlip();
+$('#bookView').classList.remove('open');
+document.body.classList.remove('bookmode');
+document.body.style.overflow = '';
+}
+$('#bookBtn').onclick = openBook;
+$('#bookListBtn').onclick = () => { closeBook(); openList(); };
+$('#bookBack').onclick = closeBook;
+$('#bookSortArtist').onclick = () => setBookSort('artist');
+$('#bookSortPop').onclick = () => setBookSort('pop');
+$('#bookSortCode').onclick = () => setBookSort('code');
+$('#bookFlipBtn').onclick = toggleFlip;
+function bookTurn(dir) {
+stopFlip();
+const n = bookSpreadIdx + dir;
+if (n < 0 || n >= bookStarts.length) return;
+bookSpreadIdx = n;
+renderSpread();
+}
+$('#bookPrevZone').onclick = () => bookTurn(-1);
+$('#bookNextZone').onclick = () => bookTurn(1);
+document.addEventListener('keydown', e => {
+if (!$('#bookView').classList.contains('open')) return;
+if (e.key === 'ArrowRight') bookTurn(1);
+if (e.key === 'ArrowLeft') bookTurn(-1);
+});
+let bookTouchX = null;
+$('#bookView').addEventListener('touchstart', e => { bookTouchX = e.touches[0].clientX; }, { passive: true});
+$('#bookView').addEventListener('touchend', e => {
+if (bookTouchX == null) return;
+const dx = e.changedTouches[0].clientX - bookTouchX;
+bookTouchX = null;
+if (Math.abs(dx) > 60) bookTurn(dx < 0? 1: -1);
+}, { passive: true});
+let bookResizeT = null;
+window.addEventListener('resize', () => {
+if (!$('#bookView').classList.contains('open')) return;
+clearTimeout(bookResizeT);
+bookResizeT = setTimeout(() => {
+const cur = bookStarts[bookSpreadIdx]? bookStarts[bookSpreadIdx].start: 0;
+paginateBook(cur);
+}, 200);
+});
+
+/* ---------- イベント ---------- */
+$('#svcTabs').addEventListener('click', e => {
+const b = e.target.closest('button'); if (!b) return;
+state.svc = b.dataset.svc;
+document.querySelectorAll('#svcTabs button').forEach(x => x.classList.toggle('on', x === b));
+apply();
+});
+$('#sortRow').addEventListener('click', e => {
+const b = e.target.closest('button'); if (!b) return;
+state.sort = b.dataset.sort;
+state.band = '';
+state.period = '';
+document.querySelectorAll('#sortRow button').forEach(x => x.classList.toggle('on', x === b));
+buildJumpBar();
+apply();
+});
+const onFilterClick = e => {
+const b = e.target.closest('button'); if (!b) return;
+const f = b.dataset.f;
+if (state.filters.has(f)) state.filters.delete(f); else state.filters.add(f);
+b.classList.toggle('on');
+apply();
+};
+$('#filterRow').addEventListener('click', onFilterClick);
+$('#genreRow').addEventListener('click', onFilterClick);
+$('#decadeRow').addEventListener('click', e => {
+const b = e.target.closest('button'); if (!b) return;
+state.decade = state.decade === b.dataset.d? '': b.dataset.d;
+document.querySelectorAll('#decadeRow button').forEach(x =>
+x.classList.toggle('on', x.dataset.d === state.decade));
+apply();
+});
+let qTimer = null;
+$('#q').addEventListener('input', e => {
+clearTimeout(qTimer);
+showSuggest();
+qTimer = setTimeout(() => { state.q = e.target.value; apply();}, 160);
+});
+$('#q').addEventListener('focus', showSuggest);
+$('#q').addEventListener('blur', () => setTimeout(hideSuggest, 120));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideSuggest();});
+document.addEventListener('pointerdown', e => {
+if (!e.target.closest('.searchwrap')) hideSuggest();
+});
+$('#more').onclick = () => { state.shown += 400; renderMore();};
+$('#randomBtn').onclick = draw;
+$('#redrawBtn').onclick = draw;
+$('#backBtn').onclick = () => {
+$('#drawView').style.display = 'none';
+$('#searchView').style.display = 'block';
+};
+$('#worksBtn').onclick = openWorks;
+$('#worksBack').onclick = closeWorks;
+let wqTimer = null;
+$('#worksQ').addEventListener('input', () => {
+clearTimeout(wqTimer);
+wqTimer = setTimeout(() => { const v = $('#worksQ').value; openWorks(); $('#worksQ').value = v; $('#worksQ').focus();}, 200);
+});
+$('#tieupClear').onclick = () => {
+state.tieup = '';
+$('#tieupBar').style.display = 'none';
+apply();
+};
+function netStatus() {
+$('#netTxt').textContent = navigator.onLine? '': 'オフライン';
+}
+window.addEventListener('online', netStatus);
+window.addEventListener('offline', netStatus);
+netStatus();
+
+if ('serviceWorker' in navigator) {
+navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+loadData();
