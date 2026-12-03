@@ -156,6 +156,8 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
 #bookSortBtns{display:flex; gap:6px; margin-left:8px}
 #bookSortBtns button{background:transparent; color:#fff; border:1.5px solid #fff}
 #bookSortBtns button.on{background:#fff; color:#000}
+#bookPageNum{position:absolute; bottom:5px; left:50%; transform:translateX(-50%);
+  font-size:11px; letter-spacing:.1em; opacity:.55; z-index:5}
 #bookPrevZone, #bookNextZone{position:absolute; top:0; bottom:0; width:64px;
   display:flex; align-items:center; justify-content:center;
   font-size:44px; font-weight:300; color:#000; opacity:.22; cursor:pointer;
@@ -299,6 +301,7 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
       </span>
     </div>
     <div id="bookSpread"></div>
+    <div id="bookPageNum"></div>
     <div id="bookPrevZone">‹</div>
     <div id="bookNextZone">›</div>
     <div id="bookTabs"></div>
@@ -327,13 +330,13 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v22
+    アプリ版 v23
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v22.js"></script>
+<script src="app-v23.js"></script>
 </body>
 </html>
