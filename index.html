@@ -159,6 +159,22 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
 #bookPageNum{position:absolute; bottom:8px; left:50%; transform:translateX(-50%);
   font-size:14px; font-weight:700; letter-spacing:.14em; z-index:5;
   background:#fff; padding:0 8px}
+#bookSearchBar{flex:none; background:#000; padding:0 10px 8px}
+#bookSearchBar input{width:100%; font-size:15px; padding:7px 10px; border:none;
+  border-radius:3px; background:#fff; color:#000}
+#bookPrevBtn, #bookNextBtn{position:absolute; bottom:10px; z-index:6;
+  background:#000; color:#fff; border:none; border-radius:4px;
+  font-size:16px; padding:10px 20px; cursor:pointer}
+#bookPrevBtn{left:10px}
+#bookNextBtn{right:10px}
+#bookPrevBtn.off, #bookNextBtn.off{opacity:.25; pointer-events:none}
+#bookSubTabs{position:fixed; right:34px; top:50%; transform:translateY(-50%);
+  display:none; flex-direction:column; z-index:209}
+body.bookmode #bookSubTabs.has{display:flex}
+#bookSubTabs button{writing-mode:vertical-rl; background:#fff; color:#000;
+  border:1.5px solid #000; border-radius:4px;
+  font-size:11px; font-weight:700; padding:5px 2px; margin:1px 0; cursor:pointer}
+#bookSubTabs button.on{background:#000; color:#fff}
 #bookPrevZone, #bookNextZone{position:absolute; top:0; bottom:0; width:64px;
   display:flex; align-items:center; justify-content:center;
   font-size:44px; font-weight:300; color:#000; opacity:.22; cursor:pointer;
@@ -309,13 +325,17 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
       <button id="bookFlipBtn">🎲</button>
       <button id="bookListBtn">🧾 リスト (0)</button>
     </div>
+    <div id="bookSearchBar"><input id="bookQ" type="search" placeholder="曲名・アーティスト・番号で検索" autocomplete="off"></div>
     <div id="bookMain">
       <div id="bookSpread"></div>
       <div id="bookPageNum"></div>
       <div id="bookPrevZone">‹</div>
       <div id="bookNextZone">›</div>
+      <button id="bookPrevBtn">◀</button>
+      <button id="bookNextBtn">▶</button>
     </div>
     <div id="bookTabs"></div>
+    <div id="bookSubTabs"></div>
   </div>
 
   <div id="worksView" style="display:none">
@@ -341,13 +361,13 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v35
+    アプリ版 v36
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v35.js"></script>
+<script src="app-v36.js"></script>
 </body>
 </html>
