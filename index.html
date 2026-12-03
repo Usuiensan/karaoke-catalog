@@ -181,8 +181,8 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   letter-spacing:.05em; padding:0 7px; height:22px; line-height:22px;
   white-space:nowrap; overflow:hidden; box-sizing:border-box}
 .b-artist .scr, .b-title .scr, .b-first .scr{display:inline-block; white-space:nowrap;
-  animation:bscroll 6s ease-in-out infinite alternate}
-@keyframes bscroll{0%,25%{transform:translateX(0)}75%,100%{transform:translateX(calc(-1 * var(--shift, 0px)))}}
+  animation:bscroll 6s linear infinite}
+@keyframes bscroll{0%,15%{transform:translateX(0)}65%,100%{transform:translateX(calc(-1 * var(--shift, 0px)))}}
 .b-song.inlist{background:#dedede}
 .b-song{display:flex; align-items:baseline; gap:5px; height:22px; line-height:22px;
   border-bottom:1px dotted #000; box-sizing:border-box; cursor:pointer; overflow:hidden}
@@ -331,13 +331,13 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v29
+    アプリ版 v30
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v29.js"></script>
+<script src="app-v30.js"></script>
 </body>
 </html>
