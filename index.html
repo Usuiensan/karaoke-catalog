@@ -36,7 +36,7 @@ main{max-width:860px; margin:0 auto; padding:10px 12px 90px}
 #randomBtn{background:var(--accent); color:#fff; border:none; border-radius:4px;
   font-weight:700; font-size:14px; padding:0 14px; cursor:pointer; white-space:nowrap}
 .sortrow{display:flex; gap:6px; margin:10px 0; flex-wrap:wrap; align-items:center}
-#machineSel{font-size:14px; padding:6px 8px; border:1.5px solid var(--ink); border-radius:4px; background:var(--paper2); color:var(--ink)}
+#machineSel, #genreSel{font-size:14px; padding:6px 8px; border:1.5px solid var(--ink); border-radius:4px; background:var(--paper2); color:var(--ink)}
 .sortrow .lbl{font-size:12px; color:var(--muted)}
 .sortrow button{padding:6px 10px; font-size:13px; border:1px solid var(--line);
   background:var(--paper2); border-radius:20px; cursor:pointer}
@@ -165,7 +165,7 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   .sortrow::-webkit-scrollbar{display:none}
   .sortrow > *{flex:none}
   .sortrow .gnote{display:none}
-  #machineSel{flex:1 1 auto; min-width:0}
+  #machineSel, #genreSel{flex:1 1 auto; min-width:0}
   #kanaBox{display:flex; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; gap:4px}
   #kanaBox::-webkit-scrollbar{display:none}
   #kanaBox button{flex:none; padding:9px 13px; white-space:nowrap}
@@ -324,15 +324,72 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
       <button data-f="kids">キッズ</button>
       <button data-f="new">新曲</button>
       <button data-f="medley">メドレー</button>
-      <button data-f="g_vocaloid">ボーカロイド</button>
-      <button data-f="g_western">洋楽</button>
     </div>
     <div class="sortrow" id="genreRow">
       <span class="lbl">ジャンル（公式）</span>
-      <button data-f="g_anime">アニメ</button>
-      <button data-f="g_enka">演歌・歌謡</button>
-      <button data-f="g_kids">童謡</button>
-      <button data-f="g_touhou">東方系</button>
+      <select id="genreSel">
+        <option value="">指定なし</option>
+        <optgroup label="アニメ">
+          <option value="アニメ">アニメ全般</option>
+          <option value="アニメ:SF">SF</option>
+          <option value="アニメ:ゲーム">ゲーム</option>
+          <option value="アニメ:ヒーロー・ヒロイン">ヒーロー・ヒロイン</option>
+          <option value="アニメ:学園">学園</option>
+          <option value="アニメ:魔法・ファンタジー">魔法・ファンタジー</option>
+          <option value="アニメ:映画">映画</option>
+          <option value="アニメ:ギャグ・コメディ">ギャグ・コメディ</option>
+          <option value="アニメ:冒険">冒険</option>
+          <option value="アニメ:ファミリー">ファミリー</option>
+          <option value="アニメ:ロボット">ロボット</option>
+          <option value="アニメ:スポーツ・レース">スポーツ・レース</option>
+          <option value="アニメ:特撮・戦隊">特撮・戦隊</option>
+          <option value="アニメ:怪盗・探偵・刑事">怪盗・探偵・刑事</option>
+          <option value="アニメ:動物・虫等">動物・虫等</option>
+          <option value="アニメ:その他">その他</option>
+        </optgroup>
+        <optgroup label="VOCALOID">
+          <option value="VOCALOID">VOCALOID全般</option>
+          <option value="VOCALOID:初音ミク">初音ミク</option>
+          <option value="VOCALOID:GUMI">GUMI</option>
+          <option value="VOCALOID:鏡音リン">鏡音リン</option>
+          <option value="VOCALOID:鏡音レン">鏡音レン</option>
+          <option value="VOCALOID:flower">flower</option>
+          <option value="VOCALOID:巡音ルカ">巡音ルカ</option>
+          <option value="VOCALOID:IA">IA</option>
+          <option value="VOCALOID:KAITO">KAITO</option>
+          <option value="VOCALOID:MEIKO">MEIKO</option>
+          <option value="VOCALOID:神威がくぽ">神威がくぽ</option>
+          <option value="VOCALOID:歌愛ユキ">歌愛ユキ</option>
+          <option value="VOCALOID:結月ゆかり">結月ゆかり</option>
+          <option value="VOCALOID:音街ウナ">音街ウナ</option>
+          <option value="VOCALOID:Lily">Lily</option>
+          <option value="VOCALOID:猫村いろは">猫村いろは</option>
+          <option value="VOCALOID:開発コード miki">開発コード miki</option>
+          <option value="VOCALOID:VY1">VY1</option>
+          <option value="VOCALOID:VY2">VY2</option>
+          <option value="VOCALOID:亞北ネル">亞北ネル</option>
+          <option value="VOCALOID:氷山キヨテル">氷山キヨテル</option>
+          <option value="VOCALOID:弱音ハク">弱音ハク</option>
+          <option value="VOCALOID:CUL">CUL</option>
+          <option value="VOCALOID:蒼姫ラピス">蒼姫ラピス</option>
+          <option value="VOCALOID:初音ミクオ">初音ミクオ</option>
+          <option value="VOCALOID:アイスマウンテン">アイスマウンテン</option>
+        </optgroup>
+        <optgroup label="洋楽">
+          <option value="洋楽">洋楽全般</option>
+          <option value="洋楽:男">男</option>
+          <option value="洋楽:女">女</option>
+          <option value="洋楽:グループ">グループ</option>
+        </optgroup>
+        <optgroup label="演歌・歌謡">
+          <option value="演歌・歌謡">演歌・歌謡全般</option>
+          <option value="演歌・歌謡:男">男</option>
+          <option value="演歌・歌謡:女">女</option>
+          <option value="演歌・歌謡:グループ">グループ</option>
+        </optgroup>
+        <option value="童謡">童謡</option>
+        <option value="東方系">東方系</option>
+      </select>
       <span class="gnote">JOYSOUND公式ジャンル分類。DAMは同一曲の名寄せで適用</span>
     </div>
     <div class="sortrow" id="decadeRow">
@@ -449,13 +506,13 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v79
+    アプリ版 v80
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v79.js"></script>
+<script src="app-v80.js"></script>
 </body>
 </html>
