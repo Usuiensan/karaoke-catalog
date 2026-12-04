@@ -159,13 +159,14 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
 #bookBtn{background:#000; color:#fff; border:none; border-radius:4px;
   padding:10px 12px; font-size:14px; cursor:pointer}
 #bookView{position:fixed; inset:0; z-index:200; background:#fff; color:#000;
+  text-size-adjust:100%; -webkit-text-size-adjust:100%;
   display:none; flex-direction:column; overflow:hidden}
 #bookView.open{display:flex}
 .bookHead{display:flex; align-items:center; gap:10px; background:#000; color:#fff;
   padding:5px 10px; flex:none}
 .bookHead button{background:#fff; color:#000; border:none; border-radius:3px;
-  padding:5px 11px; font-weight:700; cursor:pointer; font-size:13px}
-#bookSortBtns{display:flex; gap:6px; margin-left:8px}
+  padding:5px 11px; font-weight:700; cursor:pointer; font-size:13px; white-space:nowrap; flex:none}
+#bookSortBtns{display:flex; gap:6px; margin-left:8px; flex:none}
 #bookSortBtns button{background:transparent; color:#fff; border:1.5px solid #fff}
 #bookSortBtns button.on{background:#fff; color:#000}
 #bookPageNum{color:#fff; font-size:13px; font-weight:700; letter-spacing:.12em;
@@ -178,7 +179,7 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   border-radius:3px; font-size:15px; padding:7px 16px; cursor:pointer}
 #bookPrevBtn.off, #bookNextBtn.off{opacity:.3; pointer-events:none}
 #bookTabs .subbtn{font-size:11px; padding:4px 6px; border-style:dashed}
-#bookPageNum{cursor:pointer}
+#bookPageNum{cursor:pointer; white-space:nowrap; flex:none}
 #bookPrevZone, #bookNextZone{position:absolute; top:0; bottom:0; width:64px;
   display:flex; align-items:center; justify-content:center;
   font-size:44px; font-weight:300; color:#000; opacity:.22; cursor:pointer;
@@ -188,7 +189,7 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
 #bookPrevZone:hover, #bookNextZone:hover{opacity:.55}
 #bookPrevZone.off, #bookNextZone.off{opacity:.06; pointer-events:none}
 #bookMain{position:relative; flex:1; min-height:0; display:flex}
-#bookListBtn{margin-left:auto}
+#bookListBtn{margin-left:auto; flex:none; white-space:nowrap}
 #bookFlipBtn.on{background:#fff; color:#000; outline:2px solid #fff; outline-offset:-2px}
 #bookMachineSel{flex:0 1 150px; min-width:74px; height:36px; font-size:12px;
   background:#fff; color:#000; border:none; border-radius:6px}
@@ -219,7 +220,9 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   gap:5px; align-items:start; min-height:22px;
   border-bottom:1px dotted #000; box-sizing:border-box; cursor:pointer}
 .b-song.with-artist{grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,3fr) 62px}
-.b-song > span{min-width:0}
+.b-song > span{min-width:0; line-break:anywhere}
+.b-range{line-break:anywhere}
+.b-artist .an{line-break:anywhere}
 .b-title{font-weight:600; font-size:12.5px; line-height:22px;
   white-space:normal; overflow-wrap:anywhere; word-break:break-all}
 
@@ -230,7 +233,7 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
 .b-first{font-size:10.5px; line-height:22px;
   white-space:normal; overflow-wrap:anywhere; word-break:break-all}
 
-#bookTabs{display:flex; flex:1 1 auto; min-width:48px; flex-direction:row; gap:4px;
+#bookTabs{display:flex; flex:1 1 auto; min-width:0; flex-direction:row; gap:4px;
   overflow-x:auto; align-items:center; scrollbar-width:none}
 #bookTabs::-webkit-scrollbar{display:none}
 #bookTabs button{background:#fff; color:#000; flex:none;
@@ -413,13 +416,13 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v72
+    アプリ版 v73
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v72.js"></script>
+<script src="app-v73.js"></script>
 </body>
 </html>
