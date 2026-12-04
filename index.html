@@ -155,6 +155,34 @@ main{max-width:860px; margin:0 auto; padding:10px 12px 90px}
 #closeBtn{background:var(--paper); border:1px solid var(--line)}
 footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 30px; line-height:1.7}
 
+@media (max-width: 640px) {
+  header .ttl{font-size:21px}
+  header .sub{font-size:11px}
+  .searchrow{flex-wrap:wrap}
+  #q{flex:1 1 100%; height:48px; font-size:16px}
+  .searchrow > button{flex:1 1 0; height:44px; padding:0 2px; font-size:12.5px; white-space:nowrap}
+  .sortrow{flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding-bottom:2px}
+  .sortrow::-webkit-scrollbar{display:none}
+  .sortrow > *{flex:none}
+  .sortrow .gnote{display:none}
+  #machineSel{flex:1 1 auto; min-width:0}
+  #kanaBox{display:flex; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; gap:4px}
+  #kanaBox::-webkit-scrollbar{display:none}
+  #kanaBox button{flex:none; padding:9px 13px; white-space:nowrap}
+  #suggest .sg{flex-wrap:wrap}
+  #suggest .sg .lb{flex:1 1 auto; min-width:0}
+  #suggest .sg .sub{flex:1 1 100%; margin-left:42px; white-space:normal}
+  #detail{max-height:86vh; padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  .vrow{flex-wrap:wrap}
+  .vrow .vmeta{flex:1 1 100%; order:4}
+  .vrow .vadd{margin-left:auto}
+  .bookHead{overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}
+  .bookHead::-webkit-scrollbar{display:none}
+  #bookTabs{flex:none; overflow:visible}
+  #bookQ{font-size:16px}
+  #bookPrevZone, #bookNextZone{width:40px}
+}
+
 /* ---------- 目録本モード（紙の本そのもの：全画面・見開き・スクロールなし） ---------- */
 #bookBtn{background:#000; color:#fff; border:none; border-radius:4px;
   padding:10px 12px; font-size:14px; cursor:pointer}
@@ -194,6 +222,10 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
 #bookMachineSel{flex:0 1 150px; min-width:74px; height:36px; font-size:12px;
   background:#fff; color:#000; border:none; border-radius:6px}
 #bookSpread{flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr;
+}
+#bookSpread.single{grid-template-columns:1fr}
+#bookSpread.single::after{display:none}
+#bookSpread{
   position:relative; background:#fff}
 #bookSpread::after{content:''; position:absolute; left:50%; top:0; bottom:0; width:22px;
   transform:translateX(-50%);
@@ -416,13 +448,13 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v73
+    アプリ版 v74
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v73.js"></script>
+<script src="app-v74.js"></script>
 </body>
 </html>
