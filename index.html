@@ -122,6 +122,9 @@ main{max-width:860px; margin:0 auto; padding:10px 12px 90px}
 .saved-row{display:flex; gap:10px; align-items:center; padding:12px 8px;
   border-bottom:1px solid var(--line); background:var(--paper2)}
 .saved-row .code{font-size:23px}
+.saved-row .codes{display:flex; flex-direction:column; gap:2px; flex:none}
+.saved-row .codes .code{font-size:19px}
+.saved-row .codes .code:first-child{font-size:23px}
 .saved-row .del{background:#a33; color:#fff; border:none; border-radius:4px;
   padding:8px 10px; font-weight:700; cursor:pointer; white-space:nowrap}
 .empty{padding:22px 10px; text-align:center; color:var(--muted); font-size:13.5px}
@@ -505,13 +508,13 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v83
+    アプリ版 v84
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v83.js"></script>
+<script src="app-v84.js"></script>
 </body>
 </html>
