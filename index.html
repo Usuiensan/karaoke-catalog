@@ -248,10 +248,10 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
 .b-artist.band{font-size:15px; letter-spacing:.35em; text-align:center}
 
 .b-song.inlist{background:#dedede}
-.b-song{display:grid; grid-template-columns:minmax(0,5fr) 62px minmax(0,4fr);
+.b-song{display:grid; grid-template-columns:minmax(0,1fr) 62px;
   gap:5px; align-items:start; min-height:22px;
   border-bottom:1px dotted #000; box-sizing:border-box; cursor:pointer}
-.b-song.with-artist{grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,3fr) 62px}
+.b-song.with-artist{grid-template-columns:minmax(0,3fr) minmax(0,4fr) 62px}
 .b-song > span{min-width:0; line-break:anywhere}
 .b-range{line-break:anywhere}
 .b-artist .an{line-break:anywhere}
@@ -262,9 +262,6 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   font-weight:700; font-size:12.5px; line-height:22px; text-align:right}
 .b-artist-name{font-weight:700; font-size:11.5px; line-height:22px;
   white-space:normal; overflow-wrap:anywhere; word-break:break-all}
-.b-first{font-size:10.5px; line-height:22px;
-  white-space:normal; overflow-wrap:anywhere; word-break:break-all}
-
 #bookTabs{display:flex; flex:1 1 auto; min-width:0; flex-direction:row; gap:4px;
   overflow-x:auto; align-items:center; scrollbar-width:none}
 #bookTabs::-webkit-scrollbar{display:none}
@@ -508,13 +505,13 @@ footer{font-size:11px; color:var(--muted); text-align:center; padding:18px 10px 
   <footer>
     データ出典: JOYSOUND.com / clubdam.com の公開検索情報（2026-12-03 時点）<br>
     収録 JOYSOUND 200,015件 / DAM 123,128件（拡充中）・同じ曲はバージョンをまとめて表示<br>
-    アプリ版 v82
+    アプリ版 v83
   </footer>
 </main>
 
 <div id="scrim"></div>
 <div id="detail"></div>
 <div id="toast"></div>
-<script src="app-v82.js"></script>
+<script src="app-v83.js"></script>
 </body>
 </html>
